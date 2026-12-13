@@ -206,6 +206,7 @@ function shell(site) {
     </header>
     <div class="workspace">
       <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu">${ICONS.sidebar}<span class="menu-label">Menu</span></button>
+      <div class="sheet">
       <aside class="panel">
         <div class="panel-head">
           <h2>Pages</h2>
@@ -214,11 +215,13 @@ function shell(site) {
             <button class="icon-button" type="button" id="sidebar-hide" aria-label="Hide pages" aria-expanded="true">${ICONS.sidebar}</button>
           </div>
         </div>
+        <div class="panel-split" aria-hidden="true"></div>
         <div class="scroller" data-axis="y" id="tree-scroll">
           <div class="scroll-view"><div class="tree" id="tree" role="tree"></div></div>
         </div>
       </aside>
       <div id="stage"></div>
+      </div>
     </div>
   `;
   document.title = site.name;
