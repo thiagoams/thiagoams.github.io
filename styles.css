@@ -81,8 +81,13 @@ button, a { font: inherit; color: inherit; }
 }
 
 .stats {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  row-gap: 16px;
+  width: calc(100% + 1px);
   margin-top: 22px;
+  margin-left: -1px;
+  clip-path: inset(0 0 0 1px);
 }
 
 .stat {
@@ -90,14 +95,11 @@ button, a { font: inherit; color: inherit; }
   background: none;
   border: 0;
   border-left: 1px solid var(--line);
-  flex: 1;
   min-width: 0;
   padding: 4px 10px 8px;
   text-align: center;
   cursor: default;
 }
-
-.stat:first-child { border-left: 0; }
 
 .stat-label {
   display: block;
@@ -568,8 +570,7 @@ button, a { font: inherit; color: inherit; }
   #app { padding: 16px; gap: 16px; }
   .identity h1 { font-size: 22px; }
   .tagline { font-size: 14px; }
-  .stats { overflow: auto; }
-  .stat { flex: 0 0 120px; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }
   .sheet { flex-direction: column; }
   .panel {
