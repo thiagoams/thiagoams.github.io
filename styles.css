@@ -163,18 +163,23 @@ button, a { font: inherit; color: inherit; }
 .panel-tools { display: flex; gap: 6px; }
 
 .icon-button {
-  width: 28px;
-  height: 26px;
-  border-radius: 6px;
-  border: 1px solid #cfcfcf;
-  background: #f4f4f4;
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid #3a3a3a;
+  background: #e4e4e4;
   display: grid;
   place-items: center;
   padding: 0;
   cursor: pointer;
+  flex: none;
 }
 
+.workspace.sidebar-closed .panel { display: none; }
+#sidebar-show { align-self: flex-start; }
+
 .icon-button:hover { background: #fff; }
+.icon-button[hidden] { display: none !important; }
 
 #stage {
   flex: 1;
@@ -439,5 +444,5 @@ button, a { font: inherit; color: inherit; }
   .stats { overflow: auto; }
   .stat { flex: 0 0 120px; }
   .workspace { flex-direction: column; }
-  .panel { width: auto; height: 220px; }
+  .panel { width: auto; height: 240px; }
 }

@@ -7,11 +7,12 @@ const ICONS = {
   up: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 7.4 6 3.8l3.6 3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   down: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 4.6 6 8.2l3.6-3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   star: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#111" d="M8 1.3 9.8 5l4.1.6-3 2.9.7 4.1L8 10.7 4.4 12.6l.7-4.1-3-2.9L6.2 5z"/></svg>',
-  list: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 4.2h10M3 8h10M3 11.8h7" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round"/></svg>',
-  square: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.4" fill="none" stroke="#222" stroke-width="1.3"/></svg>'
+  collapse: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.6 4.2h6.2M1.6 8h4.8M1.6 11.8h3.4" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/><path d="M10.3 3.1 12.2 5.2 14.1 3.1M10.3 12.9 12.2 10.8 14.1 12.9" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sidebar: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.7" y="2.5" width="12.6" height="11" rx="1.8" fill="none" stroke="#222" stroke-width="1.5"/><path d="M6.1 2.5v11" stroke="#222" stroke-width="1.5"/></svg>'
 };
 
 const openIds = new Set();
+const mobileQuery = window.matchMedia("(max-width: 800px)");
 let data = null;
 let treeScroll = null;
 let stageScroll = null;
@@ -204,12 +205,13 @@ function shell(site) {
       </div>
     </header>
     <div class="workspace">
+      <button class="icon-button" type="button" id="sidebar-show" aria-label="Show pages" hidden>${ICONS.sidebar}</button>
       <aside class="panel">
         <div class="panel-head">
           <h2>Pages</h2>
           <div class="panel-tools">
-            <button class="icon-button" type="button" id="expand-all" title="Expand all" aria-label="Expand all">${ICONS.list}</button>
-            <button class="icon-button" type="button" id="collapse-all" title="Collapse all" aria-label="Collapse all">${ICONS.square}</button>
+            <button class="icon-button" type="button" id="collapse-folders" aria-label="Close all folders">${ICONS.collapse}</button>
+            <button class="icon-button" type="button" id="sidebar-hide" aria-label="Hide pages" aria-expanded="true">${ICONS.sidebar}</button>
           </div>
         </div>
         <div class="scroller" data-axis="y" id="tree-scroll">
@@ -222,14 +224,20 @@ function shell(site) {
   document.title = site.name;
   treeScroll = mountScroll($("#tree-scroll"));
   bindTips();
-  $("#expand-all").addEventListener("click", () => {
-    walk(data.tree, (node) => { if (node.children) openIds.add(node.id); });
-    renderTree();
-  });
-  $("#collapse-all").addEventListener("click", () => {
+  $("#collapse-folders").addEventListener("click", () => {
     openIds.clear();
     renderTree();
   });
+  $("#sidebar-hide").addEventListener("click", () => setSidebar(false));
+  $("#sidebar-show").addEventListener("click", () => setSidebar(true));
+  setSidebar(!mobileQuery.matches);
+  mobileQuery.addEventListener("change", (event) => setSidebar(!event.matches));
+}
+
+function setSidebar(open) {
+  $(".workspace").classList.toggle("sidebar-closed", !open);
+  $("#sidebar-show").hidden = open;
+  $("#sidebar-hide").setAttribute("aria-expanded", String(open));
 }
 
 function bindTips() {
@@ -374,6 +382,7 @@ function select(id, options = {}) {
     renderTree();
     return;
   }
+  if (mobileQuery.matches) setSidebar(false);
   selectedId = id;
   history.replaceState(null, "", `#${encodeURIComponent(id)}`);
   renderTree();
