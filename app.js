@@ -295,6 +295,20 @@ function bindContact() {
   const tip = $("#tip");
   const copyTip = button.dataset.tip;
   let timer = 0;
+  let settle = 0;
+  const springWidth = (copied) => {
+    const from = button.getBoundingClientRect().width;
+    button.style.width = `${from}px`;
+    button.classList.toggle("is-copied", copied);
+    button.style.width = "auto";
+    const to = button.getBoundingClientRect().width;
+    button.style.width = `${from}px`;
+    requestAnimationFrame(() => {
+      button.style.width = `${to}px`;
+    });
+    clearTimeout(settle);
+    settle = setTimeout(() => { button.style.width = ""; }, 680);
+  };
   button.addEventListener("click", async () => {
     const email = button.dataset.email;
     try {
@@ -311,13 +325,13 @@ function bindContact() {
       field.remove();
     }
     tip.hidden = true;
-    button.classList.add("is-copied");
+    springWidth(true);
     button.dataset.tip = "Copied";
     button.querySelector(".is-idle").setAttribute("aria-hidden", "true");
     button.querySelector(".is-done").removeAttribute("aria-hidden");
     clearTimeout(timer);
     timer = setTimeout(() => {
-      button.classList.remove("is-copied");
+      springWidth(false);
       button.dataset.tip = copyTip;
       button.querySelector(".is-done").setAttribute("aria-hidden", "true");
       button.querySelector(".is-idle").removeAttribute("aria-hidden");

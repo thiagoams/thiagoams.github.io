@@ -74,6 +74,8 @@ button, a { font: inherit; color: inherit; }
   border-radius: 999px;
   padding: 8px 14px 8px 12px;
   cursor: pointer;
+  overflow: hidden;
+  transition: width 0.62s cubic-bezier(0.34, 1.45, 0.36, 1);
 }
 
 .contact:hover { background: #62eef0; }
@@ -106,29 +108,34 @@ button, a { font: inherit; color: inherit; }
   transform: none;
 }
 
-.contact-label {
-  display: grid;
-}
+.contact-label { position: relative; }
 
 .contact-label span {
-  grid-area: 1 / 1;
-  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+  white-space: nowrap;
+  transition: opacity 0.22s ease, transform 0.5s cubic-bezier(0.34, 1.45, 0.36, 1);
 }
 
 .contact-label .is-done {
+  position: absolute;
+  left: 0;
+  top: 0;
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateY(8px);
   pointer-events: none;
 }
 
-.contact.is-copied .contact-label .is-idle { pointer-events: none; }
-
 .contact.is-copied .contact-label .is-idle {
+  position: absolute;
+  left: 0;
+  top: 0;
   opacity: 0;
-  transform: translateY(-5px);
+  transform: translateY(-8px);
+  pointer-events: none;
 }
 
 .contact.is-copied .contact-label .is-done {
+  position: relative;
   opacity: 1;
   transform: none;
 }
@@ -318,6 +325,7 @@ button, a { font: inherit; color: inherit; }
   .chev-up,
   .twist svg,
   .folder .node-icon,
+  .contact,
   .contact-glyph,
   .contact-label span { transition: none; }
 }
