@@ -1,0 +1,50 @@
+{
+  "name": "Thiago A.M.S.",
+  "tagline": "Rockstar prototyper building consumer products across native apps and enterprise software",
+  "email": "thiagoams3@gmail.com",
+  "avatar": "assets/avatar.png",
+  "points": [
+    {
+      "label": "Experience",
+      "value": "10+",
+      "caption": "Years of UX Design",
+      "tooltip": "10+ years of UX design."
+    },
+    {
+      "label": "Main focus",
+      "value": "Fintech",
+      "caption": "+ 2 more",
+      "tooltip": "Main focus is fintech, plus two more."
+    },
+    {
+      "label": "Expertise",
+      "value": "No. 1",
+      "caption": "Prototyping & Problem Solver",
+      "tooltip": "Prototyping and problem solving."
+    },
+    {
+      "label": "Key value",
+      "icon": "person",
+      "caption": "People-centred",
+      "tooltip": "People-centred."
+    },
+    {
+      "label": "3 reviews",
+      "value": "5.0",
+      "stars": 5,
+      "tooltip": "5.0 from 3 reviews."
+    },
+    {
+      "label": "Title",
+      "value": "Value",
+      "caption": "Label",
+      "tooltip": "Label"
+    },
+    {
+      "label": "Title",
+      "value": "Value",
+      "caption": "Label",
+      "tooltip": "Label"
+    }
+  ]
+}
