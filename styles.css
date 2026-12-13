@@ -43,9 +43,8 @@ button, a { font: inherit; color: inherit; }
 .avatar {
   width: 104px;
   height: 104px;
-  border-radius: 22px;
+  border-radius: 26px;
   background: var(--avatar);
-  object-fit: cover;
   flex: none;
 }
 

@@ -191,7 +191,7 @@ function shell(site) {
   $("#app").innerHTML = `
     <header>
       <div class="identity">
-        <img class="avatar" src="${escapeHtml(site.avatar)}" alt="">
+        <div class="avatar" aria-hidden="true"></div>
         <div>
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
