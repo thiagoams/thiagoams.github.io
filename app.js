@@ -19,8 +19,8 @@ let data = null;
 let foldersReady = false;
 let paintedOpen = new Set();
 let folderAnim = null;
-let treeScroll = null;
 let stageScroll = null;
+let pageScroll = null;
 let selectedId = "";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -174,6 +174,96 @@ function mountScroll(root) {
   };
 }
 
+function mountPageScroll() {
+  let root = document.querySelector(".page-scroller");
+  if (!root) {
+    root = document.createElement("div");
+    root.className = "scroller page-scroller";
+    root.dataset.axis = "y";
+    root.innerHTML = `
+      <div class="bar">
+        <button class="arrow" type="button" data-dir="-1" aria-label="Scroll up">${ICONS.up}</button>
+        <div class="track"><div class="thumb" tabindex="-1"><span class="grip"><i></i><i></i><i></i></span></div></div>
+        <button class="arrow" type="button" data-dir="1" aria-label="Scroll down">${ICONS.down}</button>
+      </div>
+    `;
+    document.body.append(root);
+  }
+  const bar = $(".bar", root);
+  const track = $(".track", root);
+  const thumb = $(".thumb", root);
+
+  const metrics = () => ({
+    size: window.innerHeight,
+    scrollSize: document.documentElement.scrollHeight,
+    pos: window.scrollY,
+    track: track.clientHeight
+  });
+
+  const refresh = () => {
+    const box = metrics();
+    const overflow = box.scrollSize - box.size > 2;
+    const shown = root.classList.contains("has-bar");
+    root.classList.toggle("has-bar", overflow);
+    if (!overflow) return;
+    if (!shown) {
+      requestAnimationFrame(refresh);
+      return;
+    }
+    const room = box.track;
+    const thumbSize = Math.max(28, room * (box.size / box.scrollSize));
+    const maxPos = box.scrollSize - box.size;
+    const travel = Math.max(1, room - thumbSize);
+    const offset = maxPos ? (box.pos / maxPos) * travel : 0;
+    thumb.style.height = `${thumbSize}px`;
+    thumb.style.width = "";
+    thumb.style.transform = `translateY(${offset}px)`;
+  };
+
+  const step = (direction) => {
+    window.scrollBy({ top: window.innerHeight * 0.35 * direction, behavior: "auto" });
+  };
+
+  if (!root.dataset.bound) {
+    root.dataset.bound = "1";
+    bar.addEventListener("click", (event) => {
+      const arrow = event.target.closest(".arrow");
+      if (arrow) step(Number(arrow.dataset.dir));
+    });
+    track.addEventListener("pointerdown", (event) => {
+      if (event.target.closest(".thumb")) return;
+      const rect = track.getBoundingClientRect();
+      const box = metrics();
+      const ratio = (event.clientY - rect.top) / rect.height;
+      window.scrollTo(0, ratio * (box.scrollSize - box.size));
+    });
+    let drag = null;
+    thumb.addEventListener("pointerdown", (event) => {
+      drag = { y: event.clientY, pos: window.scrollY };
+      thumb.setPointerCapture(event.pointerId);
+    });
+    thumb.addEventListener("pointermove", (event) => {
+      if (!drag) return;
+      const box = metrics();
+      const thumbSize = thumb.offsetHeight;
+      const travel = Math.max(1, box.track - thumbSize);
+      const next = drag.pos + ((event.clientY - drag.y) / travel) * (box.scrollSize - box.size);
+      window.scrollTo(0, next);
+    });
+    thumb.addEventListener("pointerup", () => { drag = null; });
+    window.addEventListener("scroll", refresh, { passive: true });
+    window.addEventListener("resize", refresh);
+  }
+
+  const observer = new ResizeObserver(refresh);
+  observer.observe(document.documentElement);
+  refresh();
+  return {
+    refresh,
+    disconnect() { observer.disconnect(); }
+  };
+}
+
 function starRow(count) {
   return `<span class="stars" aria-label="${count} stars">${ICONS.star.repeat(count)}</span>`;
 }
@@ -222,9 +312,7 @@ function shell(site) {
         </div>
         <div class="panel-body">
           <div class="panel-split" aria-hidden="true"></div>
-          <div class="scroller" data-axis="y" id="tree-scroll">
-            <div class="scroll-view"><div class="tree" id="tree" role="tree"></div></div>
-          </div>
+          <div class="tree" id="tree" role="tree"></div>
         </div>
       </aside>
       <div id="stage"></div>
@@ -234,7 +322,7 @@ function shell(site) {
   document.title = site.name;
   bindAvatar();
   bindContact();
-  treeScroll = mountScroll($("#tree-scroll"));
+  pageScroll = mountPageScroll();
   bindTips();
   $("#collapse-folders").addEventListener("click", () => {
     if (anyFolderOpen()) openIds.clear();
@@ -279,7 +367,7 @@ function setSidebar(open) {
     closedHeight = Math.ceil(top + headH);
   }
   workspace.classList.toggle("sidebar-closed", !open);
-  if (mobile && panel) panel.style.height = open ? "240px" : `${closedHeight}px`;
+  if (mobile && panel) panel.style.height = open ? "" : `${closedHeight}px`;
   else if (panel) panel.style.height = "";
   $("#sidebar-show").tabIndex = !open && !mobile ? 0 : -1;
   const hide = $("#sidebar-hide");
@@ -425,7 +513,7 @@ function renderTree() {
   paintedOpen = new Set(openIds);
   foldersReady = true;
   syncCollapseIcon();
-  treeScroll?.refresh();
+  pageScroll?.refresh();
 }
 
 function cardHtml(card) {
@@ -447,17 +535,22 @@ function renderStage() {
   if (!node || node.type === "folder") {
     stage.innerHTML = "";
     stageScroll = null;
+    pageScroll?.refresh();
     return;
   }
 
-  let axis = "y";
   let inner = "";
   if (node.type === "highlights") {
-    axis = "x";
     const cards = node.cards || [];
     inner = cards.length
       ? `<div class="cards">${cards.map(cardHtml).join("")}</div>`
       : `<p class="empty">Nothing here yet.</p>`;
+    stage.innerHTML = `
+      <div class="scroller" data-axis="x">
+        <div class="scroll-view">${inner}</div>
+      </div>
+    `;
+    stageScroll = mountScroll($(".scroller", stage));
   } else if (node.type === "gallery") {
     const items = node.children || [];
     inner = items.length
@@ -469,35 +562,37 @@ function renderStage() {
           </button>
         `).join("")}</div>`
       : `<p class="empty">Nothing here yet.</p>`;
+    stage.innerHTML = inner;
+    stageScroll = null;
   } else if (node.type === "image") {
-    inner = `
-      <article class="case">
+    stage.innerHTML = `
+      <article class="piece-view">
         <h1>${escapeHtml(node.title)}</h1>
         ${node.full ? `<img class="full" src="${escapeHtml(node.full)}" alt="">` : ""}
         ${node.text ? `<p class="text">${escapeHtml(node.text)}</p>` : ""}
       </article>
     `;
+    stageScroll = null;
   } else {
-    inner = `
+    stage.innerHTML = `
       <article class="case">
         <h1>${escapeHtml(node.title)}</h1>
         <div class="prose">${node.body || ""}</div>
       </article>
     `;
+    stageScroll = null;
   }
 
-  stage.innerHTML = `
-    <div class="scroller" data-axis="${axis}">
-      <div class="scroll-view">${inner}</div>
-    </div>
-  `;
   stage.querySelectorAll(".piece").forEach((button) => {
     button.addEventListener("click", () => select(button.dataset.id));
   });
   stage.querySelectorAll("img").forEach((image) => {
-    image.addEventListener("load", () => stageScroll?.refresh());
+    image.addEventListener("load", () => {
+      stageScroll?.refresh();
+      pageScroll?.refresh();
+    });
   });
-  stageScroll = mountScroll($(".scroller", stage));
+  pageScroll?.refresh();
 }
 
 function select(id, options = {}) {

@@ -29,7 +29,9 @@ Create a folder, for example `content/work/case-name/`, with:
 
 ## Comic or artwork
 
-The `comics` folder (and `artwork`) shows thumbnails. For each piece, create a subfolder with:
+Drop an image into `content/comics/` or `content/artwork/` and commit. The build turns it into a gallery piece, makes a thumbnail, and uses the file name as the title. An optional caption file with the same name and a `.txt` ending (for example `IMG_1285.txt`) adds the short description.
+
+You can still use a subfolder with `page.json` when you want a custom title, separate thumb and full files, or extra control:
 
 - `page.json`: `{ "title": "Title", "type": "image", "text": "Short description", "thumb": "thumb.png", "full": "full.png" }`
 - `thumb.png`: the thumbnail

@@ -18,16 +18,22 @@
 
 * { box-sizing: border-box; }
 
-html, body {
-  height: 100%;
+html {
   margin: 0;
-  overflow: hidden;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+body {
+  margin: 0;
+  min-height: 100%;
 }
 
 button, a { font: inherit; color: inherit; }
 
 #app {
-  height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   padding: 28px 36px 18px;
@@ -199,8 +205,8 @@ button, a { font: inherit; color: inherit; }
 .stars { display: flex; gap: 2px; justify-content: center; }
 
 .workspace {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: calc(100vh - 260px);
   display: flex;
   gap: 16px;
 }
@@ -208,7 +214,6 @@ button, a { font: inherit; color: inherit; }
 .sheet {
   flex: 1;
   min-width: 0;
-  min-height: 0;
   display: flex;
   align-items: stretch;
 }
@@ -220,7 +225,6 @@ button, a { font: inherit; color: inherit; }
   border-radius: 16px 0 0 16px;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   padding: 12px 8px 10px 12px;
   overflow: hidden;
   transition:
@@ -233,7 +237,7 @@ button, a { font: inherit; color: inherit; }
 }
 
 .panel-head,
-#tree-scroll { min-width: 268px; }
+.tree { min-width: 268px; }
 
 .workspace.sidebar-closed .panel {
   flex-basis: 0;
@@ -253,7 +257,6 @@ button, a { font: inherit; color: inherit; }
 .panel-body {
   flex: 1;
   min-width: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -337,8 +340,8 @@ button, a { font: inherit; color: inherit; }
 #stage {
   flex: 1;
   min-width: 0;
-  min-height: 0;
   display: flex;
+  flex-direction: column;
   background: #fff;
   border: 1px solid #d9d9d9;
   border-left: none;
@@ -353,8 +356,25 @@ button, a { font: inherit; color: inherit; }
   border-radius: 18px;
 }
 
-#tree-scroll,
-#stage > .scroller { flex: 1; }
+#stage > .scroller { flex: 1; min-height: 280px; }
+
+.page-scroller {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.page-scroller .bar {
+  pointer-events: auto;
+  top: 24px;
+  bottom: 24px;
+  right: 10px;
+}
 
 .scroller[data-axis="x"] .scroll-view {
   display: flex;
@@ -571,7 +591,13 @@ button, a { font: inherit; color: inherit; }
   padding: 8px 8px 32px;
 }
 
-.case h1 {
+.piece-view {
+  width: 100%;
+  padding: 8px 8px 32px;
+}
+
+.case h1,
+.piece-view h1 {
   margin: 0 0 16px;
   font-size: 32px;
   letter-spacing: -0.03em;
@@ -582,12 +608,17 @@ button, a { font: inherit; color: inherit; }
 
 .full {
   display: block;
+  width: 100%;
   max-width: 100%;
   height: auto;
   border-radius: 16px;
 }
 
-.case .text { color: var(--muted); }
+.case .text,
+.piece-view .text {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
 
 .thumbs {
   display: grid;
@@ -644,10 +675,11 @@ button, a { font: inherit; color: inherit; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }
   .sheet { flex-direction: column; }
+  .workspace { min-height: 0; }
   .panel {
     width: auto;
     flex-basis: auto;
-    height: 240px;
+    height: auto;
     border-radius: 16px 16px 0 0;
   }
   #stage,
