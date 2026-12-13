@@ -205,7 +205,7 @@ function shell(site) {
       </div>
     </header>
     <div class="workspace">
-      <button class="icon-button" type="button" id="sidebar-show" aria-label="Show pages" hidden>${ICONS.sidebar}</button>
+      <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu" hidden>${ICONS.sidebar}<span class="menu-label">Menu</span></button>
       <aside class="panel">
         <div class="panel-head">
           <h2>Pages</h2>

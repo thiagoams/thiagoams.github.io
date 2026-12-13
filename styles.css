@@ -177,6 +177,7 @@ button, a { font: inherit; color: inherit; }
 
 .workspace.sidebar-closed .panel { display: none; }
 #sidebar-show { align-self: flex-start; }
+.menu-label { display: none; }
 
 .icon-button:hover { background: #fff; }
 .icon-button[hidden] { display: none !important; }
@@ -445,4 +446,17 @@ button, a { font: inherit; color: inherit; }
   .stat { flex: 0 0 120px; }
   .workspace { flex-direction: column; }
   .panel { width: auto; height: 240px; }
+  #sidebar-show {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px 0 8px;
+  }
+  .menu-label {
+    display: inline;
+    font-size: 14px;
+    font-weight: 600;
+  }
 }
