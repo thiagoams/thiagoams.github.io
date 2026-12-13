@@ -343,7 +343,7 @@ button, a { font: inherit; color: inherit; }
   border: 1px solid #d9d9d9;
   border-left: none;
   border-radius: 0 18px 18px 0;
-  padding: 12px 10px 8px 12px;
+  padding: 12px 10px 8px 32px;
   overflow: hidden;
   transition: border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
