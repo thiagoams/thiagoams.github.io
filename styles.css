@@ -180,6 +180,14 @@ button, a { font: inherit; color: inherit; }
   padding: 2px 4px 10px 2px;
 }
 
+.panel-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .panel-split {
   height: 3px;
   flex: none;
@@ -244,7 +252,9 @@ button, a { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
+  .panel-body,
   #sidebar-show,
+  #collapse-folders,
   .chev-down,
   .chev-up,
   .twist svg,
@@ -572,29 +582,29 @@ button, a { font: inherit; color: inherit; }
     border-left: 1px solid #d9d9d9;
     border-radius: 0 0 18px 18px;
   }
-  .workspace.sidebar-closed #stage { border-radius: 18px; }
   .workspace.sidebar-closed .panel {
     width: auto;
     flex-basis: auto;
-    height: 0;
-    min-height: 0;
-    margin-top: -16px;
-    margin-bottom: -16px;
+    opacity: 1;
+    padding: 12px 8px 0 12px;
+    margin: 0;
+    pointer-events: auto;
+  }
+  .panel-body {
+    transition: opacity 0.32s ease;
+  }
+  .workspace.sidebar-closed .panel-body {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #collapse-folders {
+    transition: opacity 0.32s ease, background-color 0.15s ease;
+  }
+  .workspace.sidebar-closed #collapse-folders {
+    opacity: 0;
+    pointer-events: none;
   }
   #sidebar-show {
-    display: inline-flex;
-    align-items: center;
-    width: auto;
-    gap: 8px;
-    height: 34px;
-  }
-  .workspace.sidebar-closed #sidebar-show {
-    max-width: 140px;
-    padding: 0 12px 0 8px;
-  }
-  .menu-label {
-    display: inline;
-    font-size: 14px;
-    font-weight: 600;
+    display: none;
   }
 }

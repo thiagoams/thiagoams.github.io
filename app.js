@@ -219,9 +219,11 @@ function shell(site) {
             <button class="icon-button" type="button" id="sidebar-hide" aria-label="Hide pages" aria-expanded="true">${ICONS.sidebar}</button>
           </div>
         </div>
-        <div class="panel-split" aria-hidden="true"></div>
-        <div class="scroller" data-axis="y" id="tree-scroll">
-          <div class="scroll-view"><div class="tree" id="tree" role="tree"></div></div>
+        <div class="panel-body">
+          <div class="panel-split" aria-hidden="true"></div>
+          <div class="scroller" data-axis="y" id="tree-scroll">
+            <div class="scroll-view"><div class="tree" id="tree" role="tree"></div></div>
+          </div>
         </div>
       </aside>
       <div id="stage"></div>
@@ -236,10 +238,15 @@ function shell(site) {
     else walk(data.tree, (node) => { if (node.children?.length) openIds.add(node.id); });
     renderTree();
   });
-  $("#sidebar-hide").addEventListener("click", () => setSidebar(false));
+  $("#sidebar-hide").addEventListener("click", () => {
+    const open = $(".workspace").classList.contains("sidebar-closed");
+    setSidebar(open);
+  });
   $("#sidebar-show").addEventListener("click", () => setSidebar(true));
-  setSidebar(!mobileQuery.matches);
-  mobileQuery.addEventListener("change", (event) => setSidebar(!event.matches));
+  setSidebar(true);
+  mobileQuery.addEventListener("change", () => {
+    setSidebar(!$(".workspace").classList.contains("sidebar-closed"));
+  });
 }
 
 function anyFolderOpen() {
@@ -259,9 +266,26 @@ function syncCollapseIcon() {
 }
 
 function setSidebar(open) {
-  $(".workspace").classList.toggle("sidebar-closed", !open);
-  $("#sidebar-show").tabIndex = open ? -1 : 0;
-  $("#sidebar-hide").setAttribute("aria-expanded", String(open));
+  const workspace = $(".workspace");
+  const panel = $(".panel");
+  const mobile = mobileQuery.matches;
+  let closedHeight = 0;
+  if (mobile && panel) {
+    const top = parseFloat(getComputedStyle(panel).paddingTop) || 0;
+    const headH = $(".panel-head").getBoundingClientRect().height;
+    closedHeight = Math.ceil(top + headH);
+  }
+  workspace.classList.toggle("sidebar-closed", !open);
+  if (mobile && panel) panel.style.height = open ? "240px" : `${closedHeight}px`;
+  else if (panel) panel.style.height = "";
+  $("#sidebar-show").tabIndex = !open && !mobile ? 0 : -1;
+  const hide = $("#sidebar-hide");
+  hide.setAttribute("aria-expanded", String(open));
+  hide.setAttribute("aria-label", open ? "Hide pages" : "Show pages");
+  const collapse = $("#collapse-folders");
+  const hideCollapse = mobile && !open;
+  collapse.tabIndex = hideCollapse ? -1 : 0;
+  collapse.setAttribute("aria-hidden", String(hideCollapse));
 }
 
 function bindTips() {
@@ -428,7 +452,7 @@ function select(id, options = {}) {
     renderTree();
     return;
   }
-  if (mobileQuery.matches) setSidebar(false);
+  if (mobileQuery.matches && !options.keepOpen) setSidebar(false);
   selectedId = id;
   history.replaceState(null, "", `#${encodeURIComponent(id)}`);
   renderTree();
@@ -443,7 +467,7 @@ function boot(payload) {
   shell(data.site);
   const fromHash = decodeURIComponent(location.hash.replace(/^#/, ""));
   const initial = findNode(fromHash) ? fromHash : "work/selection-2026";
-  select(initial);
+  select(initial, { keepOpen: true });
 }
 
 fetch("tree.json")
