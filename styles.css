@@ -248,7 +248,8 @@ button, a { font: inherit; color: inherit; }
   #sidebar-show,
   .chev-down,
   .chev-up,
-  .twist svg { transition: none; }
+  .twist svg,
+  .folder .node-icon { transition: none; }
 }
 
 #stage {
@@ -393,9 +394,10 @@ button, a { font: inherit; color: inherit; }
   min-height: 26px;
   font-size: 13.5px;
   color: #1c1c1c;
+  transition: background-color 0.15s ease;
 }
 
-.row:hover { background: rgba(255, 255, 255, 0.45); }
+.row:hover { background: rgb(117 251 253 / 50%); }
 .row[aria-selected="true"] {
   background: var(--cyan);
   font-weight: 700;
@@ -410,7 +412,36 @@ button, a { font: inherit; color: inherit; }
   place-items: center;
 }
 
-.node-icon { flex: none; display: block; }
+.folder {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.folder .node-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder .is-open {
+  opacity: 0;
+  transform: translate(1px, 2px) scale(0.9);
+  transform-origin: 25% 100%;
+}
+
+.folder[data-open="true"] .is-closed {
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: 30% 80%;
+}
+
+.folder[data-open="true"] .is-open {
+  opacity: 1;
+  transform: none;
+}
 .twist svg { transition: transform 0.12s linear; }
 .row[aria-expanded="false"] .twist svg { transform: rotate(-90deg); }
 

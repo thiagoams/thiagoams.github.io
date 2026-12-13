@@ -1,8 +1,8 @@
 const ICONS = {
   mail: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.2" fill="none" stroke="#111" stroke-width="1.4"/><path d="M2.2 4.4 8 8.8l5.8-4.4" fill="none" stroke="#111" stroke-width="1.4"/></svg>',
   person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3.1" fill="none" stroke="#111" stroke-width="1.8"/><path d="M5.6 19.2c1.3-3 3.5-4.5 6.4-4.5s5.1 1.5 6.4 4.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  folderClosed: '<svg class="node-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.5V12.5C1.5 13.0523 1.94772 13.5 2.5 13.5H13.5C14.0523 13.5 14.5 13.0523 14.5 12.5V5.5C14.5 4.94772 14.0523 4.5 13.5 4.5H8C7.68524 4.5 7.38885 4.35181 7.2 4.1L6.3 2.9C6.11115 2.64819 5.81476 2.5 5.5 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5Z" fill="#00FFFF"/><path d="M1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H5.5C5.97207 2 6.41691 2.222 6.7002 2.59961L7.59961 3.7998C7.69404 3.92571 7.84262 4 8 4H13.5C14.3284 4 15 4.67157 15 5.5V12.5C15 13.3284 14.3284 14 13.5 14H2.5C1.67157 14 1 13.3284 1 12.5ZM2 12.5C2 12.7761 2.22386 13 2.5 13H13.5C13.7761 13 14 12.7761 14 12.5V5.5C14 5.22386 13.7761 5 13.5 5H8C7.52793 5 7.08309 4.778 6.7998 4.40039L5.90039 3.2002C5.80596 3.07429 5.65738 3 5.5 3H2.5C2.22386 3 2 3.22386 2 3.5V12.5Z" fill="#33374A"/><path d="M2 12.5V6.2998C2.00011 5.58199 2.58199 5.00011 3.2998 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H3.2998C3.13427 6.00011 3.00011 6.13427 3 6.2998V12.5C3 12.7761 2.77614 13 2.5 13C2.22386 13 2 12.7761 2 12.5Z" fill="#F7F7FF"/><path d="M2.5 12.5H13.4998" stroke="#8187A8" stroke-linecap="round"/></svg>',
-  folderOpen: '<svg class="node-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.5V12.5C1.5 13.0523 1.94772 13.5 2.5 13.5H12.5C13.0523 13.5 13.5 13.0523 13.5 12.5V5.5C13.5 4.94772 13.0523 4.5 12.5 4.5H7.91421C7.649 4.5 7.39464 4.39464 7.20711 4.20711L5.79289 2.79289C5.60536 2.60536 5.351 2.5 5.08579 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5Z" fill="#66CCCA"/><path d="M1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H5.08594C5.48371 2.00004 5.86522 2.15818 6.14648 2.43945L7.56055 3.85352C7.65428 3.94725 7.78151 3.99996 7.91406 4H12.5C13.3284 4 14 4.67157 14 5.5V12.5C14 13.3284 13.3284 14 12.5 14H2.5C1.67157 14 1 13.3284 1 12.5ZM2 12.5C2 12.7761 2.22386 13 2.5 13H12.5C12.7761 13 13 12.7761 13 12.5V5.5C13 5.22386 12.7761 5 12.5 5H7.91406C7.51629 4.99996 7.13478 4.84182 6.85352 4.56055L5.43945 3.14648C5.34572 3.05275 5.21849 3.00004 5.08594 3H2.5C2.22386 3 2 3.22386 2 3.5V12.5Z" fill="#33374A"/><path d="M3.0167 13.5C2.29879 13.5 1.81476 12.7659 2.09756 12.1061L4.24041 7.10608C4.39799 6.7384 4.75953 6.5 5.15956 6.5H14.1744C14.8388 6.5 15.3185 7.1359 15.136 7.77472L13.7074 12.7747C13.5847 13.204 13.1923 13.5 12.7459 13.5H3.0167Z" fill="#00FFFF"/><path d="M14.1736 6C15.1702 6 15.8898 6.95388 15.616 7.91211L14.1873 12.9121C14.0033 13.5559 13.4154 13.9998 12.7459 14H3.0164C1.93956 14 1.21338 12.899 1.63749 11.9092L3.78007 6.90918C4.01641 6.35772 4.55902 6.00009 5.15897 6H14.1736ZM5.15897 7C4.95919 7.00009 4.77884 7.11918 4.69999 7.30273L2.55644 12.3027C2.41504 12.6327 2.65744 13 3.0164 13H12.7459C12.9689 12.9998 13.165 12.8521 13.2264 12.6377L14.6551 7.6377C14.7463 7.31829 14.5058 7 14.1736 7H5.15897Z" fill="#33374A"/><path d="M14.1992 7C14.4754 7 14.6992 7.22386 14.6992 7.5C14.6992 7.77614 14.4754 8 14.1992 8H5.09961C4.82347 8 4.59961 7.77614 4.59961 7.5C4.59961 7.22386 4.82347 7 5.09961 7H14.1992Z" fill="#F6F7FF"/></svg>',
+  folderClosed: '<svg class="node-icon is-closed" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.5V12.5C1.5 13.0523 1.94772 13.5 2.5 13.5H13.5C14.0523 13.5 14.5 13.0523 14.5 12.5V5.5C14.5 4.94772 14.0523 4.5 13.5 4.5H8C7.68524 4.5 7.38885 4.35181 7.2 4.1L6.3 2.9C6.11115 2.64819 5.81476 2.5 5.5 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5Z" fill="#00FFFF"/><path d="M1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H5.5C5.97207 2 6.41691 2.222 6.7002 2.59961L7.59961 3.7998C7.69404 3.92571 7.84262 4 8 4H13.5C14.3284 4 15 4.67157 15 5.5V12.5C15 13.3284 14.3284 14 13.5 14H2.5C1.67157 14 1 13.3284 1 12.5ZM2 12.5C2 12.7761 2.22386 13 2.5 13H13.5C13.7761 13 14 12.7761 14 12.5V5.5C14 5.22386 13.7761 5 13.5 5H8C7.52793 5 7.08309 4.778 6.7998 4.40039L5.90039 3.2002C5.80596 3.07429 5.65738 3 5.5 3H2.5C2.22386 3 2 3.22386 2 3.5V12.5Z" fill="#33374A"/><path d="M2 12.5V6.2998C2.00011 5.58199 2.58199 5.00011 3.2998 5H13.5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6H3.2998C3.13427 6.00011 3.00011 6.13427 3 6.2998V12.5C3 12.7761 2.77614 13 2.5 13C2.22386 13 2 12.7761 2 12.5Z" fill="#F7F7FF"/><path d="M2.5 12.5H13.4998" stroke="#8187A8" stroke-linecap="round"/></svg>',
+  folderOpen: '<svg class="node-icon is-open" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.5V12.5C1.5 13.0523 1.94772 13.5 2.5 13.5H12.5C13.0523 13.5 13.5 13.0523 13.5 12.5V5.5C13.5 4.94772 13.0523 4.5 12.5 4.5H7.91421C7.649 4.5 7.39464 4.39464 7.20711 4.20711L5.79289 2.79289C5.60536 2.60536 5.351 2.5 5.08579 2.5H2.5C1.94772 2.5 1.5 2.94772 1.5 3.5V4.5Z" fill="#66CCCA"/><path d="M1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H5.08594C5.48371 2.00004 5.86522 2.15818 6.14648 2.43945L7.56055 3.85352C7.65428 3.94725 7.78151 3.99996 7.91406 4H12.5C13.3284 4 14 4.67157 14 5.5V12.5C14 13.3284 13.3284 14 12.5 14H2.5C1.67157 14 1 13.3284 1 12.5ZM2 12.5C2 12.7761 2.22386 13 2.5 13H12.5C12.7761 13 13 12.7761 13 12.5V5.5C13 5.22386 12.7761 5 12.5 5H7.91406C7.51629 4.99996 7.13478 4.84182 6.85352 4.56055L5.43945 3.14648C5.34572 3.05275 5.21849 3.00004 5.08594 3H2.5C2.22386 3 2 3.22386 2 3.5V12.5Z" fill="#33374A"/><path d="M3.0167 13.5C2.29879 13.5 1.81476 12.7659 2.09756 12.1061L4.24041 7.10608C4.39799 6.7384 4.75953 6.5 5.15956 6.5H14.1744C14.8388 6.5 15.3185 7.1359 15.136 7.77472L13.7074 12.7747C13.5847 13.204 13.1923 13.5 12.7459 13.5H3.0167Z" fill="#00FFFF"/><path d="M14.1736 6C15.1702 6 15.8898 6.95388 15.616 7.91211L14.1873 12.9121C14.0033 13.5559 13.4154 13.9998 12.7459 14H3.0164C1.93956 14 1.21338 12.899 1.63749 11.9092L3.78007 6.90918C4.01641 6.35772 4.55902 6.00009 5.15897 6H14.1736ZM5.15897 7C4.95919 7.00009 4.77884 7.11918 4.69999 7.30273L2.55644 12.3027C2.41504 12.6327 2.65744 13 3.0164 13H12.7459C12.9689 12.9998 13.165 12.8521 13.2264 12.6377L14.6551 7.6377C14.7463 7.31829 14.5058 7 14.1736 7H5.15897Z" fill="#33374A"/><path d="M14.1992 7C14.4754 7 14.6992 7.22386 14.6992 7.5C14.6992 7.77614 14.4754 8 14.1992 8H5.09961C4.82347 8 4.59961 7.77614 4.59961 7.5C4.59961 7.22386 4.82347 7 5.09961 7H14.1992Z" fill="#F6F7FF"/></svg>',
   page: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.3 1.8h5L12.4 4.9v9.2H4.3z" fill="none" stroke="#5c5c5c" stroke-width="1.15"/><path d="M9.2 1.9V5h3.1" fill="none" stroke="#5c5c5c" stroke-width="1.15"/></svg>',
   chevron: '<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path fill="#222" d="M2.1 3.6h7.8L6 9.1z"/></svg>',
   up: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 7.4 6 3.8l3.6 3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -15,6 +15,9 @@ const ICONS = {
 const openIds = new Set();
 const mobileQuery = window.matchMedia("(max-width: 800px)");
 let data = null;
+let foldersReady = false;
+let paintedOpen = new Set();
+let folderAnim = null;
 let treeScroll = null;
 let stageScroll = null;
 let selectedId = "";
@@ -298,7 +301,7 @@ function rowHtml(node, depth) {
         data-id="${escapeHtml(node.id)}"
         style="padding-left:${8 + depth * 16}px">
         <span class="twist">${isBranch ? ICONS.chevron : ""}</span>
-        ${isBranch ? (expanded ? ICONS.folderOpen : ICONS.folderClosed) : ICONS.page}
+        ${isBranch ? `<span class="folder" data-open="${folderAnim?.has(node.id) ? !expanded : expanded}">${ICONS.folderClosed}${ICONS.folderOpen}</span>` : ICONS.page}
         <span class="label">${escapeHtml(node.title)}</span>
       </button>
       ${expanded && hasChildren ? node.children.map((child) => rowHtml(child, depth + 1)).join("") : ""}
@@ -307,10 +310,31 @@ function rowHtml(node, depth) {
 }
 
 function renderTree() {
+  folderAnim = new Set();
+  if (foldersReady) {
+    walk(data.tree, (node) => {
+      const branch = Boolean(node.children && node.children.length) || node.type === "folder" || node.type === "gallery";
+      if (branch && paintedOpen.has(node.id) !== openIds.has(node.id)) folderAnim.add(node.id);
+    });
+  }
+  const pending = folderAnim;
   $("#tree").innerHTML = data.tree.map((node) => rowHtml(node, 0)).join("");
+  folderAnim = null;
   $("#tree").querySelectorAll(".row").forEach((button) => {
     button.addEventListener("click", () => select(button.dataset.id, { toggle: true }));
   });
+  if (pending.size) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        pending.forEach((id) => {
+          const folder = document.querySelector(`.row[data-id="${CSS.escape(id)}"] .folder`);
+          if (folder) folder.dataset.open = String(openIds.has(id));
+        });
+      });
+    });
+  }
+  paintedOpen = new Set(openIds);
+  foldersReady = true;
   syncCollapseIcon();
   treeScroll?.refresh();
 }
