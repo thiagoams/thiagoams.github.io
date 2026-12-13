@@ -410,6 +410,7 @@ button, a { font: inherit; color: inherit; }
   place-items: center;
 }
 
+.node-icon { flex: none; display: block; }
 .twist svg { transition: transform 0.12s linear; }
 .row[aria-expanded="false"] .twist svg { transform: rotate(-90deg); }
 
