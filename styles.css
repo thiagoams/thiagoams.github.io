@@ -77,6 +77,61 @@ button, a { font: inherit; color: inherit; }
 }
 
 .contact:hover { background: #62eef0; }
+
+.contact-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.contact-glyph {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-glyph.is-check {
+  opacity: 0;
+  transform: scale(0.55);
+}
+
+.contact.is-copied .contact-glyph.is-copy {
+  opacity: 0;
+  transform: scale(0.55);
+}
+
+.contact.is-copied .contact-glyph.is-check {
+  opacity: 1;
+  transform: none;
+}
+
+.contact-label {
+  display: grid;
+}
+
+.contact-label span {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-label .is-done {
+  opacity: 0;
+  transform: translateY(5px);
+  pointer-events: none;
+}
+
+.contact.is-copied .contact-label .is-idle { pointer-events: none; }
+
+.contact.is-copied .contact-label .is-idle {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+.contact.is-copied .contact-label .is-done {
+  opacity: 1;
+  transform: none;
+}
 .contact:focus-visible, .stat:focus-visible, .row:focus-visible, .piece:focus-visible, .icon-button:focus-visible {
   outline: 2px solid #111;
   outline-offset: 2px;
@@ -262,7 +317,9 @@ button, a { font: inherit; color: inherit; }
   .chev-down,
   .chev-up,
   .twist svg,
-  .folder .node-icon { transition: none; }
+  .folder .node-icon,
+  .contact-glyph,
+  .contact-label span { transition: none; }
 }
 
 #stage {
