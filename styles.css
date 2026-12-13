@@ -206,7 +206,6 @@ button, a { font: inherit; color: inherit; }
 
 .workspace {
   flex: 1 0 auto;
-  min-height: calc(100vh - 260px);
   display: flex;
   gap: 16px;
 }
@@ -358,7 +357,18 @@ button, a { font: inherit; color: inherit; }
 
 #stage > .scroller { flex: 1; min-height: 280px; }
 
-.page-scroller {
+.scroller[data-axis="x"] .scroll-view {
+  display: flex;
+}
+
+.scroller {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.page-scroller.scroller {
   position: fixed;
   inset: 0;
   width: auto;
@@ -374,17 +384,7 @@ button, a { font: inherit; color: inherit; }
   top: 24px;
   bottom: 24px;
   right: 10px;
-}
-
-.scroller[data-axis="x"] .scroll-view {
-  display: flex;
-}
-
-.scroller {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
+  width: 14px;
 }
 
 .scroll-view {
@@ -675,7 +675,6 @@ button, a { font: inherit; color: inherit; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }
   .sheet { flex-direction: column; }
-  .workspace { min-height: 0; }
   .panel {
     width: auto;
     flex-basis: auto;
