@@ -193,7 +193,7 @@ function shell(site) {
     <header>
       <div class="identity">
         <div class="avatar" aria-hidden="true"></div>
-        <div>
+        <div class="bio">
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
           <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
@@ -232,6 +232,7 @@ function shell(site) {
     </div>
   `;
   document.title = site.name;
+  bindAvatar();
   bindContact();
   treeScroll = mountScroll($("#tree-scroll"));
   bindTips();
@@ -288,6 +289,19 @@ function setSidebar(open) {
   const hideCollapse = mobile && !open;
   collapse.tabIndex = hideCollapse ? -1 : 0;
   collapse.setAttribute("aria-hidden", String(hideCollapse));
+}
+
+function bindAvatar() {
+  const column = document.querySelector(".bio");
+  const avatar = document.querySelector(".avatar");
+  const fit = () => {
+    const height = Math.round(column.getBoundingClientRect().height);
+    if (Math.round(avatar.getBoundingClientRect().height) === height) return;
+    avatar.style.width = `${height}px`;
+    avatar.style.height = `${height}px`;
+  };
+  fit();
+  new ResizeObserver(fit).observe(column);
 }
 
 function bindContact() {

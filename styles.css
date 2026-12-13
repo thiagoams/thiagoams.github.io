@@ -43,9 +43,9 @@ button, a { font: inherit; color: inherit; }
 .avatar {
   width: 104px;
   height: 104px;
+  flex: none;
   border-radius: 26px;
   background: var(--avatar);
-  flex: none;
 }
 
 .identity h1 {
