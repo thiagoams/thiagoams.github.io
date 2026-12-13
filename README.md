@@ -1,40 +1,40 @@
 # Portifa
 
-Site do portfólio. A página de cima (nome, frase, botão, pontos) fica em `content/site.json`. O email do botão é o campo `email`. O texto do tooltip de cada ponto é o campo `tooltip`.
+Portfolio site. The top of the page (name, line, button, and points) lives in `content/site.json`. The contact button uses the `email` field. Each point’s hover text is the `tooltip` field.
 
-Cada pasta com `page.json` vira uma página na árvore da esquerda. Pastas dentro de pastas viram subpáginas.
+Every folder with a `page.json` becomes a page in the tree on the left. Folders inside folders become subpages.
 
-## Destaque (card)
+## Highlight card
 
-Em `content/work/selection-2026/`, copie uma pasta numerada (`01`, `02`…). Dentro dela, `card.json`:
+In `content/work/selection-2026/`, copy a numbered folder (`01`, `02`, …). Inside it, edit `card.json`:
 
 ```json
 {
-  "title": "Nome do trabalho",
-  "text": "Uma linha sobre ele",
-  "link": "https://exemplo.com",
+  "title": "Project name",
+  "text": "One line about it",
+  "link": "https://example.com",
   "image": "cover.png",
   "order": 1
 }
 ```
 
-`image` é o arquivo de imagem na mesma pasta. `link` pode ficar vazio.
+`image` is the image file in that same folder. `link` can be left empty.
 
-## Texto ou case longo
+## Essay or long case
 
-Crie uma pasta, por exemplo `content/work/nome-do-case/`, com:
+Create a folder, for example `content/work/case-name/`, with:
 
-- `page.json`: `{ "title": "Nome do case", "type": "page", "order": 3 }`
-- `body.md`: o texto. Um parágrafo por bloco, separado por uma linha em branco.
+- `page.json`: `{ "title": "Case name", "type": "page", "order": 3 }`
+- `body.md`: the write-up. One paragraph per block, with a blank line between blocks.
 
-## Quadrinho ou artwork
+## Comic or artwork
 
-A pasta `comics` (e `artwork`) mostra miniaturas. Para cada peça, crie uma subpasta com:
+The `comics` folder (and `artwork`) shows thumbnails. For each piece, create a subfolder with:
 
-- `page.json`: `{ "title": "Título", "type": "image", "text": "Descrição curta", "thumb": "thumb.png", "full": "full.png" }`
-- `thumb.png`: a miniatura
-- `full.png`: a imagem inteira
+- `page.json`: `{ "title": "Title", "type": "image", "text": "Short description", "thumb": "thumb.png", "full": "full.png" }`
+- `thumb.png`: the thumbnail
+- `full.png`: the full image
 
-Clicar na miniatura ou no nome na árvore abre a imagem.
+Clicking the thumbnail, or the name in the tree, opens the full image.
 
-Depois de editar, faça commit e push. O GitHub publica sozinho. Para ver na sua máquina antes: `python3 build.py` e abra a pasta `_site`.
+After you edit, commit and push. GitHub publishes the site. To preview on your machine first, run `python3 build.py` and open the `_site` folder.
