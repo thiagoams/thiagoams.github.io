@@ -412,6 +412,8 @@ button, a { font: inherit; color: inherit; }
   place-items: center;
 }
 
+.page-icon { flex: none; display: block; }
+
 .folder {
   position: relative;
   width: 16px;
