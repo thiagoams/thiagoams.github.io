@@ -1,8 +1,8 @@
 :root {
   --cyan: #75fbfd;
-  --ink: #111111;
+  --ink: #222222;
   --muted: #767676;
-  --tagline: #bcbcbc;
+  --tagline: #999999;
   --line: #e6e6e6;
   --panel: #e9eaeb;
   --card: #ecf0f0;
@@ -67,11 +67,13 @@ button, a { font: inherit; color: inherit; }
   align-items: center;
   gap: 8px;
   background: var(--cyan);
-  color: #000;
-  text-decoration: none;
+  color: var(--ink);
+  border: 0;
+  font: inherit;
   font-weight: 600;
   border-radius: 999px;
   padding: 8px 14px 8px 12px;
+  cursor: pointer;
 }
 
 .contact:hover { background: #62eef0; }
@@ -404,7 +406,7 @@ button, a { font: inherit; color: inherit; }
   cursor: pointer;
   min-height: 26px;
   font-size: 13.5px;
-  color: #1c1c1c;
+  color: var(--ink);
   transition: background-color 0.15s ease;
 }
 
@@ -557,7 +559,7 @@ button, a { font: inherit; color: inherit; }
   z-index: 5;
   max-width: 220px;
   background: #fff;
-  color: #111;
+  color: var(--ink);
   border: 1px solid #e4e4e4;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);

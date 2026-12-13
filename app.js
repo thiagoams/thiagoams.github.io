@@ -195,7 +195,7 @@ function shell(site) {
         <div>
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
-          <a class="contact" href="mailto:${escapeHtml(site.email)}">${ICONS.mail} Get in touch</a>
+          <button class="contact" type="button" data-email="${escapeHtml(site.email)}">${ICONS.mail}<span class="contact-label">Get in touch</span></button>
         </div>
       </div>
       <div class="stats">
@@ -231,6 +231,7 @@ function shell(site) {
     </div>
   `;
   document.title = site.name;
+  bindContact();
   treeScroll = mountScroll($("#tree-scroll"));
   bindTips();
   $("#collapse-folders").addEventListener("click", () => {
@@ -286,6 +287,35 @@ function setSidebar(open) {
   const hideCollapse = mobile && !open;
   collapse.tabIndex = hideCollapse ? -1 : 0;
   collapse.setAttribute("aria-hidden", String(hideCollapse));
+}
+
+function bindContact() {
+  const button = $(".contact");
+  const label = button.querySelector(".contact-label");
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    const email = button.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = email;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    label.textContent = "Copied";
+    button.setAttribute("aria-label", `Copied ${email}`);
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      label.textContent = "Get in touch";
+      button.removeAttribute("aria-label");
+    }, 1600);
+  });
 }
 
 function bindTips() {
