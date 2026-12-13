@@ -578,7 +578,8 @@ button, a { font: inherit; color: inherit; }
     height: 240px;
     border-radius: 16px 16px 0 0;
   }
-  #stage {
+  #stage,
+  .workspace.sidebar-closed #stage {
     border-left: 1px solid #d9d9d9;
     border-radius: 0 0 18px 18px;
   }
