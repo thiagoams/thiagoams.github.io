@@ -1,13 +1,13 @@
 const ICONS = {
   mail: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.6" y="3.4" width="12.8" height="9.2" rx="1.2" fill="none" stroke="#111" stroke-width="1.4"/><path d="M2.2 4.4 8 8.8l5.8-4.4" fill="none" stroke="#111" stroke-width="1.4"/></svg>',
   person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3.1" fill="none" stroke="#111" stroke-width="1.8"/><path d="M5.6 19.2c1.3-3 3.5-4.5 6.4-4.5s5.1 1.5 6.4 4.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  folder: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="#75fbfd" stroke="#222" stroke-width="1" d="M1.6 4.2h4l1.1 1.4h7.7v7H1.6z"/></svg>',
-  page: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="#fff" stroke="#444" stroke-width="1.2" d="M4 1.6h5l3.6 3.5V14.4H4z"/><path stroke="#444" stroke-width="1.2" d="M9 1.8v3.4h3.3"/></svg>',
-  chevron: '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.6 4.4 6 7.8l3.4-3.4" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  folder: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.7 5.1h3.7l1.15 1.25h7.7v6.35H1.7z" fill="none" stroke="#67c9dc" stroke-width="1.35" stroke-linejoin="round"/></svg>',
+  page: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.3 1.8h5L12.4 4.9v9.2H4.3z" fill="none" stroke="#5c5c5c" stroke-width="1.15"/><path d="M9.2 1.9V5h3.1" fill="none" stroke="#5c5c5c" stroke-width="1.15"/></svg>',
+  chevron: '<svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path fill="#222" d="M2.1 3.6h7.8L6 9.1z"/></svg>',
   up: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 7.4 6 3.8l3.6 3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   down: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 4.6 6 8.2l3.6-3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   star: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#111" d="M8 1.3 9.8 5l4.1.6-3 2.9.7 4.1L8 10.7 4.4 12.6l.7-4.1-3-2.9L6.2 5z"/></svg>',
-  collapse: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.6 4.2h6.2M1.6 8h4.8M1.6 11.8h3.4" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/><path d="M10.3 3.1 12.2 5.2 14.1 3.1M10.3 12.9 12.2 10.8 14.1 12.9" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  collapse: '<svg class="collapse-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.1h6.4M1.5 8h4.9M1.5 11.9h3.5" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round"/><g class="chev-down"><path d="M10.5 3.15 12.25 5.05 14 3.15" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g><g class="chev-up"><path d="M10.5 12.85 12.25 10.95 14 12.85" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
   sidebar: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.7" y="2.5" width="12.6" height="11" rx="1.8" fill="none" stroke="#222" stroke-width="1.5"/><path d="M6.1 2.5v11" stroke="#222" stroke-width="1.5"/></svg>'
 };
 
@@ -205,7 +205,7 @@ function shell(site) {
       </div>
     </header>
     <div class="workspace">
-      <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu" hidden>${ICONS.sidebar}<span class="menu-label">Menu</span></button>
+      <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu">${ICONS.sidebar}<span class="menu-label">Menu</span></button>
       <aside class="panel">
         <div class="panel-head">
           <h2>Pages</h2>
@@ -225,7 +225,8 @@ function shell(site) {
   treeScroll = mountScroll($("#tree-scroll"));
   bindTips();
   $("#collapse-folders").addEventListener("click", () => {
-    openIds.clear();
+    if (anyFolderOpen()) openIds.clear();
+    else walk(data.tree, (node) => { if (node.children?.length) openIds.add(node.id); });
     renderTree();
   });
   $("#sidebar-hide").addEventListener("click", () => setSidebar(false));
@@ -234,9 +235,25 @@ function shell(site) {
   mobileQuery.addEventListener("change", (event) => setSidebar(!event.matches));
 }
 
+function anyFolderOpen() {
+  let open = false;
+  walk(data.tree, (node) => {
+    if (node.children?.length && openIds.has(node.id)) open = true;
+  });
+  return open;
+}
+
+function syncCollapseIcon() {
+  const button = $("#collapse-folders");
+  if (!button) return;
+  const collapsed = !anyFolderOpen();
+  button.classList.toggle("is-collapsed", collapsed);
+  button.setAttribute("aria-label", collapsed ? "Open all folders" : "Close all folders");
+}
+
 function setSidebar(open) {
   $(".workspace").classList.toggle("sidebar-closed", !open);
-  $("#sidebar-show").hidden = open;
+  $("#sidebar-show").tabIndex = open ? -1 : 0;
   $("#sidebar-hide").setAttribute("aria-expanded", String(open));
 }
 
@@ -290,6 +307,7 @@ function renderTree() {
   $("#tree").querySelectorAll(".row").forEach((button) => {
     button.addEventListener("click", () => select(button.dataset.id, { toggle: true }));
   });
+  syncCollapseIcon();
   treeScroll?.refresh();
 }
 
