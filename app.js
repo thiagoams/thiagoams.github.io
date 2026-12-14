@@ -291,13 +291,20 @@ function shell(site) {
         </div>
       </div>
       <div class="stats">
-        ${site.points.map((point, index) => `
-          <button class="stat" type="button" data-tip="${escapeHtml(point.tooltip || point.caption || "")}"${index === 0 ? ' data-float="true"' : ""}>
+        ${site.points.map((point, index) => {
+          const floats = index === 0;
+          const tip = floats ? "" : ` data-tip="${escapeHtml(point.tooltip || point.caption || "")}"`;
+          const guide = floats
+            ? `<span class="tap-guide" aria-hidden="true"><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-label">TAP!</span></span>`
+            : "";
+          return `
+          <button class="stat" type="button"${tip}${floats ? ' data-float="true"' : ""}>
             <span class="stat-label">${escapeHtml(point.label)}</span>
             <span class="stat-value">${statValue(point)}</span>
             <span class="stat-caption">${statCaption(point)}</span>
-          </button>
-        `).join("")}
+            ${guide}
+          </button>`;
+        }).join("")}
       </div>
     </header>
     <div class="workspace">
@@ -497,8 +504,15 @@ function bindFloatWindow() {
   const close = $(".float-close", root);
   const handle = $(".float-resize", root);
   const tip = $("#tip");
+  const guide = $(".tap-guide", trigger);
   const minW = 280;
   const minH = 200;
+  const hoverQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+  let pinned = false;
+  let leaveTimer = 0;
+  let guideTimer = 0;
+
+  const canHover = () => hoverQuery.matches && !mobileQuery.matches;
 
   const clamp = () => {
     const pad = 12;
@@ -534,10 +548,16 @@ function bindFloatWindow() {
     root.style.transformOrigin = `${Math.round(originX)}px ${Math.round(originY)}px`;
   };
 
-  const open = () => {
+  const dismissGuide = () => {
+    clearTimeout(guideTimer);
+    guide?.classList.remove("is-live");
+  };
+
+  const open = (options = {}) => {
     if (root.classList.contains("is-closing")) return;
     const point = data.site.points[0];
     tip.hidden = true;
+    if (options.pin) pinned = true;
     title.textContent = point.label;
     root.setAttribute("aria-label", point.label);
     body.innerHTML = `
@@ -548,25 +568,30 @@ function bindFloatWindow() {
         ${point.tooltip ? `<p class="float-copy">${escapeHtml(point.tooltip)}</p>` : ""}
       </div>
     `;
-    if (root.hidden) {
+    const wasHidden = root.hidden;
+    if (wasHidden) {
       placeNearTrigger();
       root.hidden = false;
+      root.classList.remove("is-closing");
+      root.classList.remove("is-open");
+      void root.offsetWidth;
+      root.classList.add("is-open");
+    } else if (!root.classList.contains("is-open")) {
+      root.classList.remove("is-closing");
+      root.classList.add("is-open");
     }
-    root.classList.remove("is-closing");
-    root.classList.remove("is-open");
-    void root.offsetWidth;
-    root.classList.add("is-open");
     clamp();
-    close.focus();
+    if (options.focusClose) close.focus();
   };
 
   const shut = () => {
     if (root.hidden || root.classList.contains("is-closing")) return;
+    pinned = false;
+    clearTimeout(leaveTimer);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.classList.remove("is-open");
     if (reduce) {
       root.hidden = true;
-      trigger.focus();
       return;
     }
     root.classList.add("is-closing");
@@ -575,17 +600,57 @@ function bindFloatWindow() {
       root.removeEventListener("animationend", done);
       root.classList.remove("is-closing");
       root.hidden = true;
-      trigger.focus();
     };
     root.addEventListener("animationend", done);
   };
 
-  trigger.addEventListener("click", open);
-  close.addEventListener("click", shut);
+  const cancelClose = () => clearTimeout(leaveTimer);
+
+  const scheduleClose = () => {
+    if (pinned || !canHover()) return;
+    clearTimeout(leaveTimer);
+    leaveTimer = setTimeout(() => {
+      if (!pinned) shut();
+    }, 140);
+  };
+
+  trigger.addEventListener("pointerenter", () => {
+    if (!canHover()) return;
+    cancelClose();
+    open();
+  });
+  trigger.addEventListener("pointerleave", () => {
+    if (!canHover()) return;
+    scheduleClose();
+  });
+  root.addEventListener("pointerenter", () => {
+    if (!canHover()) return;
+    cancelClose();
+  });
+  root.addEventListener("pointerleave", () => {
+    if (!canHover()) return;
+    scheduleClose();
+  });
+
+  trigger.addEventListener("click", (event) => {
+    dismissGuide();
+    if (canHover()) {
+      open({ pin: true });
+      return;
+    }
+    event.preventDefault();
+    if (root.hidden) open({ pin: true, focusClose: true });
+    else shut();
+  });
+  close.addEventListener("click", (event) => {
+    event.stopPropagation();
+    shut();
+  });
 
   let drag = null;
   titlebar.addEventListener("pointerdown", (event) => {
     if (event.target.closest(".float-close")) return;
+    pinned = true;
     drag = {
       x: event.clientX,
       y: event.clientY,
@@ -608,6 +673,7 @@ function bindFloatWindow() {
 
   let resize = null;
   handle.addEventListener("pointerdown", (event) => {
+    pinned = true;
     resize = {
       x: event.clientX,
       y: event.clientY,
@@ -637,6 +703,20 @@ function bindFloatWindow() {
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !root.hidden) shut();
   });
+
+  const startGuide = () => {
+    if (!guide || canHover()) return;
+    guide.classList.add("is-live");
+    clearTimeout(guideTimer);
+    guideTimer = setTimeout(dismissGuide, 15000);
+  };
+  startGuide();
+  const syncGuide = () => {
+    if (canHover()) dismissGuide();
+    else if (!pinned && root.hidden) startGuide();
+  };
+  hoverQuery.addEventListener("change", syncGuide);
+  mobileQuery.addEventListener("change", syncGuide);
 }
 
 function rowHtml(node, depth) {

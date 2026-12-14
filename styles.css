@@ -216,6 +216,99 @@ button, a { font: inherit; color: inherit; }
   opacity: 0;
 }
 
+.stat[data-float] {
+  overflow: visible;
+  z-index: 2;
+}
+
+.tap-guide {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tap-guide.is-live {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tap-wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid var(--cyan);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.tap-guide.is-live .tap-wave {
+  animation: tap-wave 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.tap-guide.is-live .tap-wave:nth-child(2) { animation-delay: 0.4s; }
+.tap-guide.is-live .tap-wave:nth-child(3) { animation-delay: 0.8s; }
+
+@keyframes tap-wave {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+.tap-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -130%);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: var(--cyan);
+  border: 1px solid rgb(65 65 65 / 30%);
+  border-radius: 999px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #3db8ba;
+  opacity: 0;
+}
+
+.tap-guide.is-live .tap-label {
+  animation: tap-label 1.7s ease-in-out infinite;
+}
+
+@keyframes tap-label {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -120%) scale(0.92);
+  }
+  18%,
+  52% {
+    opacity: 1;
+    transform: translate(-50%, -145%) scale(1);
+  }
+  72% {
+    opacity: 0;
+    transform: translate(-50%, -155%) scale(0.96);
+  }
+}
+
 .stat-label {
   display: block;
   font-size: 11px;
@@ -386,6 +479,8 @@ button, a { font: inherit; color: inherit; }
   .contact-label span { transition: none; }
   .float-window.is-open,
   .float-window.is-closing { animation: none; }
+  .tap-guide.is-live .tap-wave,
+  .tap-guide.is-live .tap-label { animation: none; opacity: 0; }
 }
 
 #stage {
