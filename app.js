@@ -510,7 +510,32 @@ function bindFloatWindow() {
     root.style.top = `${top}px`;
   };
 
+  const placeNearTrigger = () => {
+    const width = Math.min(420, window.innerWidth - 32);
+    const height = Math.min(320, window.innerHeight - 32);
+    const rect = trigger.getBoundingClientRect();
+    const pad = 12;
+    let left = Math.round(rect.left);
+    let top = Math.round(rect.bottom + 12);
+    if (top + height > window.innerHeight - pad) {
+      top = Math.round(rect.top - height - 12);
+    }
+    if (top < pad) top = pad;
+    if (left + width > window.innerWidth - pad) {
+      left = Math.round(window.innerWidth - width - pad);
+    }
+    if (left < pad) left = pad;
+    root.style.width = `${width}px`;
+    root.style.height = `${height}px`;
+    root.style.left = `${left}px`;
+    root.style.top = `${top}px`;
+    const originX = Math.min(width - 8, Math.max(8, rect.left + rect.width / 2 - left));
+    const originY = top >= rect.bottom ? 0 : height;
+    root.style.transformOrigin = `${Math.round(originX)}px ${Math.round(originY)}px`;
+  };
+
   const open = () => {
+    if (root.classList.contains("is-closing")) return;
     const point = data.site.points[0];
     tip.hidden = true;
     title.textContent = point.label;
@@ -524,14 +549,10 @@ function bindFloatWindow() {
       </div>
     `;
     if (root.hidden) {
-      const width = Math.min(420, window.innerWidth - 32);
-      const height = Math.min(320, window.innerHeight - 32);
-      root.style.width = `${width}px`;
-      root.style.height = `${height}px`;
-      root.style.left = `${Math.round((window.innerWidth - width) / 2)}px`;
-      root.style.top = `${Math.round((window.innerHeight - height) / 2)}px`;
+      placeNearTrigger();
       root.hidden = false;
     }
+    root.classList.remove("is-closing");
     root.classList.remove("is-open");
     void root.offsetWidth;
     root.classList.add("is-open");
@@ -540,9 +561,23 @@ function bindFloatWindow() {
   };
 
   const shut = () => {
-    root.hidden = true;
+    if (root.hidden || root.classList.contains("is-closing")) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.classList.remove("is-open");
-    trigger.focus();
+    if (reduce) {
+      root.hidden = true;
+      trigger.focus();
+      return;
+    }
+    root.classList.add("is-closing");
+    const done = (event) => {
+      if (event && event.target !== root) return;
+      root.removeEventListener("animationend", done);
+      root.classList.remove("is-closing");
+      root.hidden = true;
+      trigger.focus();
+    };
+    root.addEventListener("animationend", done);
   };
 
   trigger.addEventListener("click", open);

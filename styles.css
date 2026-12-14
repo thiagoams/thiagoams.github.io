@@ -384,7 +384,8 @@ button, a { font: inherit; color: inherit; }
   .contact,
   .contact-glyph,
   .contact-label span { transition: none; }
-  .float-window.is-open { animation: none; }
+  .float-window.is-open,
+  .float-window.is-closing { animation: none; }
 }
 
 #stage {
@@ -718,15 +719,26 @@ button, a { font: inherit; color: inherit; }
 @keyframes float-pop {
   0% {
     opacity: 0;
-    transform: scale(0.94) translateY(10px);
+    transform: scale(0.08);
   }
-  62% {
+  72% {
     opacity: 1;
-    transform: scale(1.025) translateY(-2px);
+    transform: scale(1.045);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes float-shrink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.08);
   }
 }
 
@@ -745,13 +757,18 @@ button, a { font: inherit; color: inherit; }
     inset 1px 1px 0 #ffffff,
     inset -1px -1px 0 rgb(65 65 65 / 12%);
   overflow: hidden;
-  transform-origin: center center;
+  transform-origin: top left;
 }
 
 .float-window[hidden] { display: none; }
 
 .float-window.is-open {
-  animation: float-pop 0.52s cubic-bezier(0.34, 1.4, 0.36, 1) both;
+  animation: float-pop 0.58s cubic-bezier(0.34, 1.45, 0.36, 1) both;
+}
+
+.float-window.is-closing {
+  animation: float-shrink 0.28s cubic-bezier(0.4, 0.1, 0.7, 0.2) both;
+  pointer-events: none;
 }
 
 .float-chrome {
