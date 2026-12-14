@@ -818,8 +818,8 @@ button, a { font: inherit; color: inherit; }
   cursor: nwse-resize;
   touch-action: none;
   background:
-    linear-gradient(135deg, transparent 50%, var(--cyan) 50%, var(--cyan) 62%, transparent 62%),
-    linear-gradient(135deg, transparent 68%, var(--cyan) 68%, var(--cyan) 80%, transparent 80%);
+    linear-gradient(135deg, transparent 50%, var(--grip) 50%, var(--grip) 62%, transparent 62%),
+    linear-gradient(135deg, transparent 68%, var(--grip) 68%, var(--grip) 80%, transparent 80%);
 }
 
 .tip {
