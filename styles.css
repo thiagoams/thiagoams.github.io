@@ -277,11 +277,14 @@ button, a { font: inherit; color: inherit; }
 .panel-tools { display: flex; gap: 6px; }
 
 .icon-button {
-  width: 30px;
-  height: 28px;
-  border-radius: 7px;
-  border: 1.5px solid #4a4a4a;
-  background: #e6e6e6;
+  width: 25px;
+  height: 25px;
+  border-radius: 4px;
+  border: 1px solid #414141;
+  background: #cccccc;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #8e8e8e;
   display: grid;
   place-items: center;
   padding: 0;
@@ -308,7 +311,7 @@ button, a { font: inherit; color: inherit; }
 .workspace.sidebar-closed #sidebar-show {
   max-width: 40px;
   opacity: 1;
-  border-width: 1.5px;
+  border-width: 1px;
   margin-right: 0;
   pointer-events: auto;
 }
@@ -320,7 +323,13 @@ button, a { font: inherit; color: inherit; }
 #collapse-folders.is-collapsed .chev-down { transform: translateY(7.7px); }
 #collapse-folders.is-collapsed .chev-up { transform: translateY(-7.7px); }
 
-.icon-button:hover { background: #fff; }
+.icon-button:hover { background: #d8d8d8; }
+.icon-button:active {
+  background: #bdbdbd;
+  box-shadow:
+    inset 1px 1px 0 #8e8e8e,
+    inset -1px -1px 0 #ffffff;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
