@@ -163,17 +163,14 @@ button, a { font: inherit; color: inherit; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   row-gap: 16px;
-  width: calc(100% + 1px);
   margin-top: 22px;
-  margin-left: -1px;
-  clip-path: inset(0 0 0 1px);
 }
 
 .stat {
   appearance: none;
+  position: relative;
   background: transparent;
   border: 1px solid transparent;
-  border-left-color: var(--line);
   border-radius: 0;
   min-width: 0;
   padding: 4px 10px 8px;
@@ -193,6 +190,18 @@ button, a { font: inherit; color: inherit; }
     box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.stat:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .stat:hover {
   background: rgb(117 251 253 / 10%);
   border-color: rgb(65 65 65 / 10%);
@@ -200,6 +209,11 @@ button, a { font: inherit; color: inherit; }
   box-shadow:
     inset 1px 1px 0 #ffffff,
     inset -1px -1px 0 rgb(61 184 186 / 45%);
+}
+
+.stat:hover::before,
+.stat:hover + .stat::before {
+  opacity: 0;
 }
 
 .stat-label {
