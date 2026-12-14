@@ -17,6 +17,7 @@ const ICONS = {
 
 const openIds = new Set();
 const mobileQuery = window.matchMedia("(max-width: 800px)");
+const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let data = null;
 let foldersReady = false;
 let paintedOpen = new Set();
@@ -313,16 +314,18 @@ function shell(site) {
       <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu">${ICONS.sidebar}<span class="menu-label">Menu</span></button>
       <div class="sheet">
       <aside class="panel">
-        <div class="panel-head">
-          <h2>Pages</h2>
-          <div class="panel-tools">
-            <button class="icon-button" type="button" id="collapse-folders" aria-label="Close all folders">${ICONS.collapse}</button>
-            <button class="icon-button" type="button" id="sidebar-hide" aria-label="Hide pages" aria-expanded="true">${ICONS.sidebar}</button>
+        <div class="panel-inner">
+          <div class="panel-head">
+            <h2>Pages</h2>
+            <div class="panel-tools">
+              <button class="icon-button" type="button" id="collapse-folders" aria-label="Close all folders">${ICONS.collapse}</button>
+              <button class="icon-button" type="button" id="sidebar-hide" aria-label="Hide pages" aria-expanded="true">${ICONS.sidebar}</button>
+            </div>
           </div>
-        </div>
-        <div class="panel-body">
-          <div class="panel-split" aria-hidden="true"></div>
-          <div class="tree" id="tree" role="tree"></div>
+          <div class="panel-body">
+            <div class="panel-split" aria-hidden="true"></div>
+            <div class="tree" id="tree" role="tree"></div>
+          </div>
         </div>
       </aside>
       <div id="stage"></div>
@@ -367,16 +370,6 @@ function syncCollapseIcon() {
   button.setAttribute("aria-label", collapsed ? "Open all folders" : "Close all folders");
 }
 
-function clearSidebarFlight() {
-  if (!sidebarFlight) return;
-  if (sidebarFlight.raf) cancelAnimationFrame(sidebarFlight.raf);
-  sidebarFlight.panel?.removeEventListener("transitionend", sidebarFlight.onPanelEnd);
-  clearTimeout(sidebarFlight.timer);
-  sidebarFlight.flyer?.remove();
-  sidebarFlight.hide?.classList.remove("is-ghosted");
-  sidebarFlight = null;
-}
-
 function syncSidebarChrome(open, mobile) {
   const show = $("#sidebar-show");
   const hide = $("#sidebar-hide");
@@ -389,123 +382,146 @@ function syncSidebarChrome(open, mobile) {
   collapse.setAttribute("aria-hidden", String(hideCollapse));
 }
 
-function settleSidebarShow() {
-  const show = $("#sidebar-show");
-  if (!show) return;
-  show.classList.add("is-settled");
+function endSidebarFlight() {
+  if (!sidebarFlight) return;
+  cancelAnimationFrame(sidebarFlight.raf);
+  sidebarFlight.flyer.remove();
+  $("#sidebar-hide").classList.remove("is-ghosted");
+  sidebarFlight = null;
 }
 
-function flySidebarClosed(hide, show, workspace, panel) {
-  clearSidebarFlight();
-  const from = hide.getBoundingClientRect();
-  const home = {
-    left: workspace.getBoundingClientRect().left,
-    top: from.top,
-  };
+// Damped spring pulling `x` back to 0. omega: stiffness (rad/s), zeta: damping ratio.
+function spring(x, v, omega, zeta) {
+  return { x, v, k: omega * omega, c: 2 * zeta * omega };
+}
+
+function stepSprings(springs, dt) {
+  for (let left = dt; left > 1e-6; left -= 0.004) {
+    const h = Math.min(left, 0.004);
+    for (const s of springs) {
+      s.v += (-s.k * s.x - s.c * s.v) * h;
+      s.x += s.v * h;
+    }
+  }
+}
+
+// One icon travels between the two sidebar buttons. It rides the drawer for as
+// long as the panel is moving; on close, the speed it was carried at becomes the
+// kick for a spring that pops it into its resting slot.
+function flySidebarIcon(open) {
+  const workspace = $(".workspace");
+  const panel = $(".panel");
+  const show = $("#sidebar-show");
+  const hide = $("#sidebar-hide");
+
+  const origin = workspace.getBoundingClientRect();
+  const slot = show.getBoundingClientRect();
+  const seat = hide.getBoundingClientRect();
+  const fullWidth = $(".panel-inner").getBoundingClientRect().width || 1;
+  const room = parseFloat(getComputedStyle(workspace).getPropertyValue("--side-slot")) || 0;
+  // Distance left between the seat and the slot once the panel is fully shut.
+  const slip = room - (panel.getBoundingClientRect().right - seat.left);
+
   const flyer = document.createElement("span");
   flyer.className = "icon-button sidebar-flyer";
-  flyer.innerHTML = ICONS.sidebar;
   flyer.setAttribute("aria-hidden", "true");
-  Object.assign(flyer.style, {
-    left: `${from.left}px`,
-    top: `${from.top}px`,
-    width: `${from.width}px`,
-    height: `${from.height}px`,
-  });
-  document.body.appendChild(flyer);
+  flyer.innerHTML = ICONS.sidebar;
+  flyer.style.left = `${slot.left - origin.left}px`;
+  flyer.style.top = `${slot.top - origin.top}px`;
+  workspace.appendChild(flyer);
   hide.classList.add("is-ghosted");
-  show.classList.remove("is-settled", "whoopsie");
-  workspace.classList.add("sidebar-closed");
 
-  let released = false;
-  const pinToPanel = () => {
-    if (!sidebarFlight || sidebarFlight.flyer !== flyer || released) return;
-    const panelRect = panel.getBoundingClientRect();
-    const width = panelRect.width;
-    if (width > 4) {
-      // Bolted to the panel edge; ease toward home only as the grey dies out.
-      const edgeX = panelRect.right - from.width - 8;
-      const blend = Math.min(1, Math.max(0, 1 - (width - 4) / 56));
-      const x = edgeX + (home.left - edgeX) * blend * blend;
-      flyer.style.left = `${x}px`;
-      flyer.style.top = `${from.top}px`;
-      sidebarFlight.raf = requestAnimationFrame(pinToPanel);
-      return;
+  const flight = { flyer, raf: 0 };
+  sidebarFlight = flight;
+
+  const pose = { x: 0, y: 0, r: 0, g: 0 };
+  const paint = () => {
+    flyer.style.transform =
+      `translate3d(${pose.x.toFixed(2)}px, ${pose.y.toFixed(2)}px, 0) ` +
+      `rotate(${pose.r.toFixed(2)}deg) scale(${(1 + pose.g).toFixed(4)})`;
+  };
+
+  // Sit exactly where the drawer's own button is this frame.
+  const ride = () => {
+    const to = show.getBoundingClientRect();
+    const at = hide.getBoundingClientRect();
+    const progress = Math.min(1, Math.max(0, panel.getBoundingClientRect().width / fullWidth));
+    const drop = at.top - to.top;
+    const settle = Math.min(1, progress / 0.3);
+    pose.x = at.left - to.left - slip * (1 - progress);
+    pose.y = open ? drop * settle * settle * (3 - 2 * settle) : drop;
+    return progress;
+  };
+
+  let last = performance.now();
+  let speed = 0;
+  let springs = null;
+  let sprung = 0;
+
+  const tick = (now) => {
+    if (sidebarFlight !== flight) return;
+    const dt = Math.min(0.034, Math.max(0.001, (now - last) / 1000));
+    last = now;
+
+    if (!springs) {
+      const before = pose.x;
+      const previous = speed;
+      const progress = ride();
+      speed = Math.abs(pose.x - before) / dt;
+      const moving = panel.getAnimations().length > 0;
+      if (open) {
+        if (!moving || progress >= 0.999) return endSidebarFlight();
+      } else if (!moving || progress <= 0.001) {
+        // The last frame is usually cut short by the stop, so trust the faster of the two.
+        const carried = Math.max(speed, previous);
+        const impact = Math.min(1.3, Math.max(0.6, carried / 640));
+        springs = [
+          spring(pose.x, -300 * impact, 26, 0.42),
+          spring(pose.y, -110 * impact, 24, 0.36),
+          spring(0, -300 * impact, 30, 0.26),
+          spring(0, 4.2 * impact, 28, 0.45),
+        ];
+      }
+    } else {
+      stepSprings(springs, dt);
+      sprung += dt;
+      [pose.x, pose.y, pose.r, pose.g] = springs.map((s) => s.x);
+      if (sprung >= 0.7) {
+        endSidebarFlight();
+        show.classList.add("is-settled");
+        return;
+      }
     }
-    releaseFromCollapse();
+
+    paint();
+    flight.raf = requestAnimationFrame(tick);
   };
 
-  const releaseFromCollapse = () => {
-    if (released || !sidebarFlight || sidebarFlight.flyer !== flyer) return;
-    released = true;
-    if (sidebarFlight.raf) cancelAnimationFrame(sidebarFlight.raf);
-    sidebarFlight.raf = 0;
-    panel.removeEventListener("transitionend", onPanelEnd);
-    clearTimeout(sidebarFlight.timer);
-
-    // Collapse finished — leftover momentum becomes the whoopsie.
-    flyer.style.left = `${home.left}px`;
-    flyer.style.top = `${home.top}px`;
-    flyer.classList.add("whoopsie");
-    const done = () => {
-      if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
-      flyer.remove();
-      hide.classList.remove("is-ghosted");
-      sidebarFlight = null;
-      settleSidebarShow();
-    };
-    flyer.addEventListener("animationend", done, { once: true });
-    sidebarFlight.timer = setTimeout(done, 700);
-  };
-
-  const onPanelEnd = (event) => {
-    if (event.target !== panel) return;
-    if (event.propertyName !== "width" && event.propertyName !== "flex-basis") return;
-    releaseFromCollapse();
-  };
-
-  sidebarFlight = {
-    flyer,
-    hide,
-    panel,
-    onPanelEnd,
-    raf: 0,
-    timer: setTimeout(releaseFromCollapse, 520),
-  };
-  panel.addEventListener("transitionend", onPanelEnd);
-  sidebarFlight.raf = requestAnimationFrame(pinToPanel);
+  ride();
+  paint();
+  flight.raf = requestAnimationFrame(tick);
 }
 
 function setSidebar(open) {
   const workspace = $(".workspace");
   const panel = $(".panel");
   const show = $("#sidebar-show");
-  const hide = $("#sidebar-hide");
   const mobile = mobileQuery.matches;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wasClosed = workspace.classList.contains("sidebar-closed");
+  const changed = open === workspace.classList.contains("sidebar-closed");
+  const fly = changed && !mobile && !motionQuery.matches;
   let closedHeight = 0;
-  if (mobile && panel) {
-    const top = parseFloat(getComputedStyle(panel).paddingTop) || 0;
+  if (mobile) {
+    const top = parseFloat(getComputedStyle($(".panel-inner")).paddingTop) || 0;
     const headH = $(".panel-head").getBoundingClientRect().height;
     closedHeight = Math.ceil(top + headH);
   }
 
-  clearSidebarFlight();
-  show.classList.remove("whoopsie");
-
-  if (!open && !wasClosed && !mobile && !reduce) {
-    flySidebarClosed(hide, show, workspace, panel);
-    if (panel) panel.style.height = "";
-    syncSidebarChrome(false, mobile);
-    return;
-  }
-
-  show.classList.toggle("is-settled", !open && !mobile);
+  endSidebarFlight();
   workspace.classList.toggle("sidebar-closed", !open);
-  if (mobile && panel) panel.style.height = open ? "" : `${closedHeight}px`;
-  else if (panel) panel.style.height = "";
+  panel.style.height = mobile && !open ? `${closedHeight}px` : "";
+  show.classList.toggle("is-settled", !open && !mobile && !fly);
   syncSidebarChrome(open, mobile);
+  if (fly) flySidebarIcon(open);
 }
 
 function bindAvatar() {

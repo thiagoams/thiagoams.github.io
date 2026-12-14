@@ -375,6 +375,13 @@ button, a { font: inherit; color: inherit; }
 .stars { display: flex; gap: 2px; justify-content: center; }
 
 .workspace {
+  --side-width: 292px;
+  /* Room the closed-state button needs: its 25px plus the 16px gap. */
+  --side-slot: 41px;
+  --side-open: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Closing accelerates and stops with speed left over, which the icon inherits. */
+  --side-close: 0.32s cubic-bezier(0.4, 0.1, 0.75, 0.8);
+  position: relative;
   flex: 1 0 auto;
   display: flex;
   gap: 16px;
@@ -385,24 +392,37 @@ button, a { font: inherit; color: inherit; }
   min-width: 0;
   display: flex;
   align-items: stretch;
+  transition: margin-left var(--side-open);
 }
 
+.workspace.sidebar-closed .sheet {
+  margin-left: var(--side-slot);
+  transition: margin-left var(--side-close);
+}
+
+/* The panel is only the grey window; its contents live in a fixed-width drawer
+   pinned to the trailing edge, so they slide out with it instead of being wiped. */
 .panel {
-  width: 292px;
-  flex: 0 0 292px;
+  width: var(--side-width);
+  flex: 0 0 var(--side-width);
   background: var(--panel);
   border-radius: 16px 0 0 16px;
   display: flex;
-  flex-direction: column;
-  padding: 12px 8px 10px 12px;
+  justify-content: flex-end;
   overflow: hidden;
   transition:
-    flex-basis 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease,
-    padding 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    flex-basis var(--side-open),
+    width var(--side-open),
+    height var(--side-open);
+}
+
+.panel-inner {
+  flex: 0 0 var(--side-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 8px 10px 12px;
+  transition: padding var(--side-open);
 }
 
 .panel-head,
@@ -411,16 +431,11 @@ button, a { font: inherit; color: inherit; }
 .workspace.sidebar-closed .panel {
   flex-basis: 0;
   width: 0;
-  opacity: 0;
-  padding: 0;
   pointer-events: none;
   transition:
-    flex-basis 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.16s ease 0.22s,
-    padding 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    flex-basis var(--side-close),
+    width var(--side-close),
+    height var(--side-open);
 }
 
 .panel-head {
@@ -469,68 +484,28 @@ button, a { font: inherit; color: inherit; }
   flex: none;
 }
 
+/* Out of flow, so showing it never nudges the layout; the sheet makes the room.
+   It stays invisible until the travelling icon lands on it. */
 #sidebar-show {
-  align-self: flex-start;
-  max-width: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
   opacity: 0;
-  padding: 0;
-  border-width: 0;
-  margin-right: -16px;
-  overflow: hidden;
   pointer-events: none;
-  transform-origin: center center;
-  transition:
-    max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease,
-    padding 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    margin 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    border-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.workspace.sidebar-closed #sidebar-show {
-  max-width: 0;
-  opacity: 0;
-  border-width: 0;
-  margin-right: -16px;
-  pointer-events: none;
-  transition: none;
-}
+.workspace.sidebar-closed #sidebar-show { pointer-events: auto; }
+.workspace.sidebar-closed #sidebar-show.is-settled { opacity: 1; }
 
-.workspace.sidebar-closed #sidebar-show.is-settled {
-  max-width: 40px;
-  opacity: 1;
-  border-width: 1px;
-  margin-right: 0;
-  pointer-events: auto;
-}
-
-#sidebar-hide.is-ghosted {
-  visibility: hidden;
-}
+#sidebar-hide.is-ghosted { visibility: hidden; }
 
 .sidebar-flyer {
-  position: fixed;
-  z-index: 40;
+  position: absolute;
+  z-index: 3;
   margin: 0;
   pointer-events: none;
-  transform-origin: center bottom;
-  will-change: left, top, transform;
-}
-
-.sidebar-flyer.whoopsie {
-  animation: sidebar-whoopsie 0.62s cubic-bezier(0.22, 1.2, 0.36, 1);
-}
-
-/* Collapse was dragging left — release overshoots, then the pop/shake settles. */
-@keyframes sidebar-whoopsie {
-  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  12% { transform: translate3d(-10px, -2px, 0) scale(1.04) rotate(-4deg); }
-  28% { transform: translate3d(-2px, -11px, 0) scale(1.18) rotate(5deg); }
-  42% { transform: translate3d(5px, -3px, 0) scale(1.06) rotate(-6deg); }
-  56% { transform: translate3d(-4px, -6px, 0) scale(1.1) rotate(4deg); }
-  70% { transform: translate3d(2px, -2px, 0) scale(1.03) rotate(-2deg); }
-  84% { transform: translate3d(-1px, -1px, 0) scale(1.01) rotate(1deg); }
-  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  transform-origin: 50% 70%;
+  will-change: transform;
 }
 
 .menu-label { display: none; }
@@ -549,9 +524,10 @@ button, a { font: inherit; color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sheet,
   .panel,
+  .panel-inner,
   .panel-body,
-  #sidebar-show,
   #collapse-folders,
   .chev-down,
   .chev-up,
@@ -559,11 +535,9 @@ button, a { font: inherit; color: inherit; }
   .folder .node-icon,
   .contact,
   .contact-glyph,
-  .contact-label span,
-  .sidebar-flyer { transition: none; }
+  .contact-label span { transition: none; }
   .float-window.is-open,
-  .float-window.is-closing,
-  .sidebar-flyer.whoopsie { animation: none; }
+  .float-window.is-closing { animation: none; }
   .tap-guide.is-live .tap-wave,
   .tap-guide.is-live .tap-hand-wrap,
   .tap-guide.is-live .tap-label { animation: none; opacity: 0; }
@@ -1074,13 +1048,18 @@ button, a { font: inherit; color: inherit; }
   .tagline { font-size: 14px; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }
-  .sheet { flex-direction: column; }
+  .sheet,
+  .workspace.sidebar-closed .sheet {
+    flex-direction: column;
+    margin-left: 0;
+  }
   .panel {
     width: auto;
     flex-basis: auto;
     height: auto;
     border-radius: 16px 16px 0 0;
   }
+  .panel-inner { flex: 1 1 auto; }
   #stage,
   .workspace.sidebar-closed #stage {
     border-left: 1px solid #d9d9d9;
@@ -1089,11 +1068,9 @@ button, a { font: inherit; color: inherit; }
   .workspace.sidebar-closed .panel {
     width: auto;
     flex-basis: auto;
-    opacity: 1;
-    padding: 12px 8px 0 12px;
-    margin: 0;
     pointer-events: auto;
   }
+  .workspace.sidebar-closed .panel-inner { padding-bottom: 0; }
   .panel-body {
     transition: opacity 0.32s ease;
   }
