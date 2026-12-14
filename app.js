@@ -474,19 +474,19 @@ function flySidebarIcon(open) {
       } else if (!moving || progress <= 0.001) {
         // The last frame is usually cut short by the stop, so trust the faster of the two.
         const carried = Math.max(speed, previous);
-        const impact = Math.min(1.3, Math.max(0.6, carried / 640));
+        const impact = Math.min(1.3, Math.max(0.6, carried / 960));
         springs = [
-          spring(pose.x, -300 * impact, 26, 0.42),
-          spring(pose.y, -110 * impact, 24, 0.36),
-          spring(0, -300 * impact, 30, 0.26),
-          spring(0, 4.2 * impact, 28, 0.45),
+          spring(pose.x, -450 * impact, 39, 0.42),
+          spring(pose.y, -165 * impact, 36, 0.36),
+          spring(0, -450 * impact, 45, 0.26),
+          spring(0, 6.3 * impact, 42, 0.45),
         ];
       }
     } else {
       stepSprings(springs, dt);
       sprung += dt;
       [pose.x, pose.y, pose.r, pose.g] = springs.map((s) => s.x);
-      if (sprung >= 0.7) {
+      if (sprung >= 0.47) {
         endSidebarFlight();
         show.classList.add("is-settled");
         return;

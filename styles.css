@@ -378,9 +378,9 @@ button, a { font: inherit; color: inherit; }
   --side-width: 292px;
   /* Room the closed-state button needs: its 25px plus the 16px gap. */
   --side-slot: 41px;
-  --side-open: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  --side-open: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   /* Closing accelerates and stops with speed left over, which the icon inherits. */
-  --side-close: 0.32s cubic-bezier(0.4, 0.1, 0.75, 0.8);
+  --side-close: 0.21s cubic-bezier(0.4, 0.1, 0.75, 0.8);
   position: relative;
   flex: 1 0 auto;
   display: flex;
@@ -554,12 +554,13 @@ button, a { font: inherit; color: inherit; }
   border-radius: 0 18px 18px 0;
   padding: 12px 10px 8px 32px;
   overflow: hidden;
-  transition: border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-radius var(--side-open);
 }
 
 .workspace.sidebar-closed #stage {
   border-left: 1px solid #d9d9d9;
   border-radius: 18px;
+  transition: border-radius var(--side-close);
 }
 
 #stage > .scroller {
