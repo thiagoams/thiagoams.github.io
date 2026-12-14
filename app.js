@@ -286,7 +286,13 @@ function shell(site) {
   $("#app").innerHTML = `
     <header>
       <div class="identity">
-        <div class="avatar" aria-hidden="true"></div>
+        <div class="avatar" role="button" tabindex="0" aria-label="Shuffle portrait">
+          <span class="avatar-card" style="--tone:#a44dff;--x:8%;--y:11%;--r:-14deg;--delay:0ms;--z:1"></span>
+          <span class="avatar-card" style="--tone:#3a5bff;--x:72%;--y:5%;--r:-7deg;--delay:50ms;--z:3"></span>
+          <span class="avatar-card is-photo" style="--x:136%;--y:-7%;--r:0deg;--delay:110ms;--z:5"></span>
+          <span class="avatar-card" style="--tone:#ff8f1f;--x:200%;--y:4%;--r:8deg;--delay:50ms;--z:4"></span>
+          <span class="avatar-card" style="--tone:#3dae62;--x:264%;--y:13%;--r:14deg;--delay:0ms;--z:2"></span>
+        </div>
         <div class="bio">
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
@@ -535,6 +541,81 @@ function bindAvatar() {
   };
   fit();
   new ResizeObserver(fit).observe(column);
+
+  const cards = [...avatar.querySelectorAll(".avatar-card")].sort(
+    (a, b) => Number(a.style.getPropertyValue("--z")) - Number(b.style.getPropertyValue("--z")),
+  );
+  const place = () => cards.forEach((card, index) => { card.style.zIndex = String(index + 1); });
+  place();
+
+  let busy = false;
+  let turn = 0;
+  const cycle = () => {
+    if (busy || !avatar.classList.contains("is-ready")) return;
+    busy = true;
+    const dir = turn % 2 === 0 ? 1 : -1;
+    turn += 1;
+    const front = cards[cards.length - 1];
+    const next = cards[cards.length - 2];
+    front.style.zIndex = "8";
+    const lifted = `translate3d(0, -10%, 0) rotate(${-4 * dir}deg) scale(1.035)`;
+    const lift = front.animate([
+      { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", boxShadow: "0 0 0 transparent" },
+      { transform: lifted, boxShadow: "0 18px 28px rgb(34 34 34 / 16%)" },
+    ], { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+    const deal = next.animate([
+      { transform: `translate3d(${8 * dir}%, 5%, 0) rotate(${3 * dir}deg) scale(0.94)` },
+      { transform: "translate3d(0,0,0) rotate(0deg) scale(1)" },
+    ], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", delay: 140, fill: "forwards" });
+    lift.finished.then(() => {
+      front.style.zIndex = "1";
+      next.style.zIndex = "7";
+      const tuck = front.animate([
+        { transform: lifted, boxShadow: "0 18px 28px rgb(34 34 34 / 16%)" },
+        { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", boxShadow: "0 0 0 transparent" },
+      ], { duration: 380, easing: "cubic-bezier(0.45, 0, 0.15, 1)", fill: "forwards" });
+      Promise.all([tuck.finished, deal.finished]).then(() => {
+        cards.unshift(cards.pop());
+        for (const card of cards) {
+          for (const anim of card.getAnimations()) anim.cancel();
+          card.style.boxShadow = "";
+        }
+        place();
+        busy = false;
+      });
+    });
+  };
+
+  avatar.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "touch") cycle();
+  });
+  avatar.addEventListener("pointerup", (event) => {
+    if (event.pointerType === "touch") cycle();
+  });
+  avatar.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    cycle();
+  });
+
+  if (motionQuery.matches) {
+    avatar.classList.add("is-stacked", "is-ready");
+    return;
+  }
+
+  document.documentElement.classList.add("avatar-fanning");
+  const arm = () => {
+    if (avatar.classList.contains("is-ready")) return;
+    avatar.classList.add("is-ready");
+    document.documentElement.classList.remove("avatar-fanning");
+  };
+  avatar.addEventListener("transitionend", (event) => {
+    if (event.propertyName === "transform" && event.target.classList.contains("is-photo")) arm();
+  });
+  setTimeout(arm, 1600);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => setTimeout(() => avatar.classList.add("is-stacked"), 180));
+  });
 }
 
 function bindContact() {

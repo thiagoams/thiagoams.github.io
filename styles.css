@@ -47,12 +47,49 @@ button, a { font: inherit; color: inherit; }
 }
 
 .avatar {
+  --fan: 1;
+  position: relative;
+  z-index: 2;
   width: 104px;
   height: 104px;
   flex: none;
   border-radius: 26px;
-  background: var(--avatar);
+  background: transparent;
 }
+
+.avatar.is-ready { cursor: pointer; }
+.avatar:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+
+.avatar-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: var(--tone);
+  transform: translate3d(calc(var(--x) * var(--fan)), calc(var(--y) * var(--fan)), 0) rotate(calc(var(--r) * var(--fan)));
+  transform-origin: 50% 60%;
+  z-index: var(--z);
+  box-shadow: 0 16px 26px rgb(34 34 34 / 14%);
+  transition:
+    transform 0.86s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.86s ease;
+  transition-delay: var(--delay);
+}
+
+.avatar-card.is-photo {
+  background: var(--avatar) url("assets/avatar.png") center / cover no-repeat;
+}
+
+.avatar.is-stacked .avatar-card {
+  transform: none;
+  box-shadow: none;
+}
+
+.avatar.is-ready .avatar-card { transition: none; }
+
+html.avatar-fanning { overflow-x: clip; }
 
 .identity h1 {
   margin: 0;
@@ -535,7 +572,12 @@ button, a { font: inherit; color: inherit; }
   .folder .node-icon,
   .contact,
   .contact-glyph,
-  .contact-label span { transition: none; }
+  .contact-label span,
+  .avatar-card {
+    transition: none;
+    transform: none;
+    box-shadow: none;
+  }
   .float-window.is-open,
   .float-window.is-closing { animation: none; }
   .tap-guide.is-live .tap-wave,
@@ -1046,6 +1088,7 @@ button, a { font: inherit; color: inherit; }
 @media (max-width: 800px) {
   #app { padding: 16px; gap: 16px; }
   .identity h1 { font-size: 22px; }
+  .avatar { --fan: 0.34; }
   .tagline { font-size: 14px; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }
