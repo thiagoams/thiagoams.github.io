@@ -369,8 +369,10 @@ function syncCollapseIcon() {
 
 function clearSidebarFlight() {
   if (!sidebarFlight) return;
-  sidebarFlight.flyer?.remove();
+  if (sidebarFlight.raf) cancelAnimationFrame(sidebarFlight.raf);
+  sidebarFlight.panel?.removeEventListener("transitionend", sidebarFlight.onPanelEnd);
   clearTimeout(sidebarFlight.timer);
+  sidebarFlight.flyer?.remove();
   sidebarFlight.hide?.classList.remove("is-ghosted");
   sidebarFlight = null;
 }
@@ -387,20 +389,19 @@ function syncSidebarChrome(open, mobile) {
   collapse.setAttribute("aria-hidden", String(hideCollapse));
 }
 
-function settleSidebarShow(whoopsie) {
+function settleSidebarShow() {
   const show = $("#sidebar-show");
   if (!show) return;
   show.classList.add("is-settled");
-  if (!whoopsie) return;
-  show.classList.remove("whoopsie");
-  void show.offsetWidth;
-  show.classList.add("whoopsie");
-  show.addEventListener("animationend", () => show.classList.remove("whoopsie"), { once: true });
 }
 
-function flySidebarClosed(hide, show, workspace) {
+function flySidebarClosed(hide, show, workspace, panel) {
   clearSidebarFlight();
   const from = hide.getBoundingClientRect();
+  const home = {
+    left: workspace.getBoundingClientRect().left,
+    top: from.top,
+  };
   const flyer = document.createElement("span");
   flyer.className = "icon-button sidebar-flyer";
   flyer.innerHTML = ICONS.sidebar;
@@ -410,41 +411,69 @@ function flySidebarClosed(hide, show, workspace) {
     top: `${from.top}px`,
     width: `${from.width}px`,
     height: `${from.height}px`,
-    transition: "none",
   });
   document.body.appendChild(flyer);
   hide.classList.add("is-ghosted");
   show.classList.remove("is-settled", "whoopsie");
   workspace.classList.add("sidebar-closed");
 
-  const to = show.getBoundingClientRect();
-  const finish = () => {
-    if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
+  let released = false;
+  const pinToPanel = () => {
+    if (!sidebarFlight || sidebarFlight.flyer !== flyer || released) return;
+    const panelRect = panel.getBoundingClientRect();
+    const width = panelRect.width;
+    if (width > 4) {
+      // Bolted to the panel edge; ease toward home only as the grey dies out.
+      const edgeX = panelRect.right - from.width - 8;
+      const blend = Math.min(1, Math.max(0, 1 - (width - 4) / 56));
+      const x = edgeX + (home.left - edgeX) * blend * blend;
+      flyer.style.left = `${x}px`;
+      flyer.style.top = `${from.top}px`;
+      sidebarFlight.raf = requestAnimationFrame(pinToPanel);
+      return;
+    }
+    releaseFromCollapse();
+  };
+
+  const releaseFromCollapse = () => {
+    if (released || !sidebarFlight || sidebarFlight.flyer !== flyer) return;
+    released = true;
+    if (sidebarFlight.raf) cancelAnimationFrame(sidebarFlight.raf);
+    sidebarFlight.raf = 0;
+    panel.removeEventListener("transitionend", onPanelEnd);
     clearTimeout(sidebarFlight.timer);
-    flyer.remove();
-    hide.classList.remove("is-ghosted");
-    sidebarFlight = null;
-    settleSidebarShow(true);
+
+    // Collapse finished — leftover momentum becomes the whoopsie.
+    flyer.style.left = `${home.left}px`;
+    flyer.style.top = `${home.top}px`;
+    flyer.classList.add("whoopsie");
+    const done = () => {
+      if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
+      flyer.remove();
+      hide.classList.remove("is-ghosted");
+      sidebarFlight = null;
+      settleSidebarShow();
+    };
+    flyer.addEventListener("animationend", done, { once: true });
+    sidebarFlight.timer = setTimeout(done, 700);
+  };
+
+  const onPanelEnd = (event) => {
+    if (event.target !== panel) return;
+    if (event.propertyName !== "width" && event.propertyName !== "flex-basis") return;
+    releaseFromCollapse();
   };
 
   sidebarFlight = {
     flyer,
     hide,
-    timer: setTimeout(finish, 520),
+    panel,
+    onPanelEnd,
+    raf: 0,
+    timer: setTimeout(releaseFromCollapse, 520),
   };
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
-      flyer.style.transition =
-        "left 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
-      flyer.style.left = `${to.left}px`;
-      flyer.style.top = `${to.top}px`;
-      flyer.addEventListener("transitionend", (event) => {
-        if (event.propertyName === "left" || event.propertyName === "top") finish();
-      });
-    });
-  });
+  panel.addEventListener("transitionend", onPanelEnd);
+  sidebarFlight.raf = requestAnimationFrame(pinToPanel);
 }
 
 function setSidebar(open) {
@@ -466,7 +495,7 @@ function setSidebar(open) {
   show.classList.remove("whoopsie");
 
   if (!open && !wasClosed && !mobile && !reduce) {
-    flySidebarClosed(hide, show, workspace);
+    flySidebarClosed(hide, show, workspace, panel);
     if (panel) panel.style.height = "";
     syncSidebarChrome(false, mobile);
     return;
