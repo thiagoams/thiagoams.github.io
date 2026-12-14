@@ -24,6 +24,7 @@ let folderAnim = null;
 let stageScroll = null;
 let pageScroll = null;
 let selectedId = "";
+let sidebarFlight = null;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -366,27 +367,116 @@ function syncCollapseIcon() {
   button.setAttribute("aria-label", collapsed ? "Open all folders" : "Close all folders");
 }
 
+function clearSidebarFlight() {
+  if (!sidebarFlight) return;
+  sidebarFlight.flyer?.remove();
+  clearTimeout(sidebarFlight.timer);
+  sidebarFlight.hide?.classList.remove("is-ghosted");
+  sidebarFlight = null;
+}
+
+function syncSidebarChrome(open, mobile) {
+  const show = $("#sidebar-show");
+  const hide = $("#sidebar-hide");
+  const collapse = $("#collapse-folders");
+  show.tabIndex = !open && !mobile ? 0 : -1;
+  hide.setAttribute("aria-expanded", String(open));
+  hide.setAttribute("aria-label", open ? "Hide pages" : "Show pages");
+  const hideCollapse = mobile && !open;
+  collapse.tabIndex = hideCollapse ? -1 : 0;
+  collapse.setAttribute("aria-hidden", String(hideCollapse));
+}
+
+function settleSidebarShow(whoopsie) {
+  const show = $("#sidebar-show");
+  if (!show) return;
+  show.classList.add("is-settled");
+  if (!whoopsie) return;
+  show.classList.remove("whoopsie");
+  void show.offsetWidth;
+  show.classList.add("whoopsie");
+  show.addEventListener("animationend", () => show.classList.remove("whoopsie"), { once: true });
+}
+
+function flySidebarClosed(hide, show, workspace) {
+  clearSidebarFlight();
+  const from = hide.getBoundingClientRect();
+  const flyer = document.createElement("span");
+  flyer.className = "icon-button sidebar-flyer";
+  flyer.innerHTML = ICONS.sidebar;
+  flyer.setAttribute("aria-hidden", "true");
+  Object.assign(flyer.style, {
+    left: `${from.left}px`,
+    top: `${from.top}px`,
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    transition: "none",
+  });
+  document.body.appendChild(flyer);
+  hide.classList.add("is-ghosted");
+  show.classList.remove("is-settled", "whoopsie");
+  workspace.classList.add("sidebar-closed");
+
+  const to = show.getBoundingClientRect();
+  const finish = () => {
+    if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
+    clearTimeout(sidebarFlight.timer);
+    flyer.remove();
+    hide.classList.remove("is-ghosted");
+    sidebarFlight = null;
+    settleSidebarShow(true);
+  };
+
+  sidebarFlight = {
+    flyer,
+    hide,
+    timer: setTimeout(finish, 520),
+  };
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (!sidebarFlight || sidebarFlight.flyer !== flyer) return;
+      flyer.style.transition =
+        "left 0.38s cubic-bezier(0.22, 1, 0.36, 1), top 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
+      flyer.style.left = `${to.left}px`;
+      flyer.style.top = `${to.top}px`;
+      flyer.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "left" || event.propertyName === "top") finish();
+      });
+    });
+  });
+}
+
 function setSidebar(open) {
   const workspace = $(".workspace");
   const panel = $(".panel");
+  const show = $("#sidebar-show");
+  const hide = $("#sidebar-hide");
   const mobile = mobileQuery.matches;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wasClosed = workspace.classList.contains("sidebar-closed");
   let closedHeight = 0;
   if (mobile && panel) {
     const top = parseFloat(getComputedStyle(panel).paddingTop) || 0;
     const headH = $(".panel-head").getBoundingClientRect().height;
     closedHeight = Math.ceil(top + headH);
   }
+
+  clearSidebarFlight();
+  show.classList.remove("whoopsie");
+
+  if (!open && !wasClosed && !mobile && !reduce) {
+    flySidebarClosed(hide, show, workspace);
+    if (panel) panel.style.height = "";
+    syncSidebarChrome(false, mobile);
+    return;
+  }
+
+  show.classList.toggle("is-settled", !open && !mobile);
   workspace.classList.toggle("sidebar-closed", !open);
   if (mobile && panel) panel.style.height = open ? "" : `${closedHeight}px`;
   else if (panel) panel.style.height = "";
-  $("#sidebar-show").tabIndex = !open && !mobile ? 0 : -1;
-  const hide = $("#sidebar-hide");
-  hide.setAttribute("aria-expanded", String(open));
-  hide.setAttribute("aria-label", open ? "Hide pages" : "Show pages");
-  const collapse = $("#collapse-folders");
-  const hideCollapse = mobile && !open;
-  collapse.tabIndex = hideCollapse ? -1 : 0;
-  collapse.setAttribute("aria-hidden", String(hideCollapse));
+  syncSidebarChrome(open, mobile);
 }
 
 function bindAvatar() {
