@@ -738,7 +738,7 @@ button, a { font: inherit; color: inherit; }
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding: 10px 10px 12px;
+  padding: 4px;
 }
 
 .float-titlebar {
