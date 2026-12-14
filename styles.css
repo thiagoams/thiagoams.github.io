@@ -48,16 +48,24 @@ button, a { font: inherit; color: inherit; }
 
 .avatar {
   --fan: 1;
+  appearance: none;
   position: relative;
   z-index: 2;
   width: 104px;
   height: 104px;
   flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 26px;
   background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.avatar.is-ready { cursor: pointer; }
 .avatar:focus-visible {
   outline: 2px solid #111;
   outline-offset: 3px;
