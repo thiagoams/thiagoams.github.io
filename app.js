@@ -288,9 +288,9 @@ function shell(site) {
       <div class="identity">
         <div class="avatar" role="button" tabindex="0" aria-label="Shuffle portrait">
           <span class="avatar-card" style="--tone:#a44dff;--x:8%;--y:11%;--r:-14deg;--delay:0ms;--z:1"></span>
-          <span class="avatar-card" style="--tone:#3a5bff;--x:72%;--y:5%;--r:-7deg;--delay:50ms;--z:3"></span>
-          <span class="avatar-card is-photo" style="--x:136%;--y:-7%;--r:0deg;--delay:110ms;--z:5"></span>
-          <span class="avatar-card" style="--tone:#ff8f1f;--x:200%;--y:4%;--r:8deg;--delay:50ms;--z:4"></span>
+          <span class="avatar-card" style="--tone:#3a5bff;--x:72%;--y:5%;--r:-7deg;--delay:28ms;--z:3"></span>
+          <span class="avatar-card is-photo" style="--x:136%;--y:-7%;--r:0deg;--delay:56ms;--z:5"></span>
+          <span class="avatar-card" style="--tone:#ff8f1f;--x:200%;--y:4%;--r:8deg;--delay:28ms;--z:4"></span>
           <span class="avatar-card" style="--tone:#3dae62;--x:264%;--y:13%;--r:14deg;--delay:0ms;--z:2"></span>
         </div>
         <div class="bio">
@@ -558,22 +558,22 @@ function bindAvatar() {
     const front = cards[cards.length - 1];
     const next = cards[cards.length - 2];
     front.style.zIndex = "8";
-    const lifted = `translate3d(0, -10%, 0) rotate(${-4 * dir}deg) scale(1.035)`;
+    const off = `translate3d(-26%, -6%, 0) rotate(${-4 * dir}deg)`;
     const lift = front.animate([
-      { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", boxShadow: "0 0 0 transparent" },
-      { transform: lifted, boxShadow: "0 18px 28px rgb(34 34 34 / 16%)" },
-    ], { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      { transform: "translate3d(0,0,0) rotate(0deg)", boxShadow: "0 0 0 transparent" },
+      { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)" },
+    ], { duration: 170, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
     const deal = next.animate([
-      { transform: `translate3d(${8 * dir}%, 5%, 0) rotate(${3 * dir}deg) scale(0.94)` },
-      { transform: "translate3d(0,0,0) rotate(0deg) scale(1)" },
-    ], { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", delay: 140, fill: "forwards" });
+      { transform: "scale(0.985)" },
+      { transform: "scale(1)" },
+    ], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", delay: 80, fill: "forwards" });
     lift.finished.then(() => {
       front.style.zIndex = "1";
       next.style.zIndex = "7";
       const tuck = front.animate([
-        { transform: lifted, boxShadow: "0 18px 28px rgb(34 34 34 / 16%)" },
-        { transform: "translate3d(0,0,0) rotate(0deg) scale(1)", boxShadow: "0 0 0 transparent" },
-      ], { duration: 380, easing: "cubic-bezier(0.45, 0, 0.15, 1)", fill: "forwards" });
+        { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)" },
+        { transform: "translate3d(0,0,0) rotate(0deg)", boxShadow: "0 0 0 transparent" },
+      ], { duration: 190, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
       Promise.all([tuck.finished, deal.finished]).then(() => {
         cards.unshift(cards.pop());
         for (const card of cards) {
@@ -612,9 +612,9 @@ function bindAvatar() {
   avatar.addEventListener("transitionend", (event) => {
     if (event.propertyName === "transform" && event.target.classList.contains("is-photo")) arm();
   });
-  setTimeout(arm, 1600);
+  setTimeout(arm, 1000);
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => setTimeout(() => avatar.classList.add("is-stacked"), 180));
+    requestAnimationFrame(() => setTimeout(() => avatar.classList.add("is-stacked"), 80));
   });
 }
 

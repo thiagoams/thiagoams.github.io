@@ -73,8 +73,8 @@ button, a { font: inherit; color: inherit; }
   z-index: var(--z);
   box-shadow: 0 16px 26px rgb(34 34 34 / 14%);
   transition:
-    transform 0.86s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.86s ease;
+    transform 0.48s cubic-bezier(0.34, 1.7, 0.5, 1),
+    box-shadow 0.48s ease;
   transition-delay: var(--delay);
 }
 
