@@ -10,7 +10,8 @@ const ICONS = {
   down: '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true"><path d="M2.4 4.6 6 8.2l3.6-3.6" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   star: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#111" d="M8 1.3 9.8 5l4.1.6-3 2.9.7 4.1L8 10.7 4.4 12.6l.7-4.1-3-2.9L6.2 5z"/></svg>',
   collapse: '<svg class="collapse-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.1h6.4M1.5 8h4.9M1.5 11.9h3.5" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round"/><g class="chev-down"><path d="M10.5 3.15 12.25 5.05 14 3.15" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g><g class="chev-up"><path d="M10.5 12.85 12.25 10.95 14 12.85" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
-  sidebar: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.7" y="2.5" width="12.6" height="11" rx="1.8" fill="none" stroke="#222" stroke-width="1.5"/><path d="M6.1 2.5v11" stroke="#222" stroke-width="1.5"/></svg>'
+  sidebar: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.7" y="2.5" width="12.6" height="11" rx="1.8" fill="none" stroke="#222" stroke-width="1.5"/><path d="M6.1 2.5v11" stroke="#222" stroke-width="1.5"/></svg>',
+  close: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/></svg>'
 };
 
 const openIds = new Set();
@@ -290,8 +291,8 @@ function shell(site) {
         </div>
       </div>
       <div class="stats">
-        ${site.points.map((point) => `
-          <button class="stat" type="button" data-tip="${escapeHtml(point.tooltip || point.caption || "")}">
+        ${site.points.map((point, index) => `
+          <button class="stat" type="button" data-tip="${escapeHtml(point.tooltip || point.caption || "")}"${index === 0 ? ' data-float="true"' : ""}>
             <span class="stat-label">${escapeHtml(point.label)}</span>
             <span class="stat-value">${statValue(point)}</span>
             <span class="stat-caption">${statCaption(point)}</span>
@@ -324,6 +325,7 @@ function shell(site) {
   bindContact();
   pageScroll = mountPageScroll();
   bindTips();
+  bindFloatWindow();
   $("#collapse-folders").addEventListener("click", () => {
     if (anyFolderOpen()) openIds.clear();
     else walk(data.tree, (node) => { if (node.children?.length) openIds.add(node.id); });
@@ -462,6 +464,142 @@ function bindTips() {
     button.addEventListener("focus", () => show(button));
     button.addEventListener("mouseleave", hide);
     button.addEventListener("blur", hide);
+  });
+}
+
+function bindFloatWindow() {
+  const trigger = document.querySelector('.stat[data-float]');
+  if (!trigger) return;
+
+  let root = document.querySelector(".float-window");
+  if (!root) {
+    root = document.createElement("div");
+    root.className = "float-window";
+    root.hidden = true;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "false");
+    root.innerHTML = `
+      <div class="float-chrome">
+        <div class="float-titlebar">
+          <h2 class="float-title"></h2>
+          <button class="icon-button float-close" type="button" aria-label="Close">${ICONS.close}</button>
+        </div>
+        <div class="float-split" aria-hidden="true"></div>
+        <div class="float-body"></div>
+      </div>
+      <div class="float-resize" aria-hidden="true"></div>
+    `;
+    document.body.append(root);
+  }
+
+  const title = $(".float-title", root);
+  const body = $(".float-body", root);
+  const titlebar = $(".float-titlebar", root);
+  const close = $(".float-close", root);
+  const handle = $(".float-resize", root);
+  const tip = $("#tip");
+  const minW = 280;
+  const minH = 200;
+
+  const clamp = () => {
+    const pad = 12;
+    const maxLeft = Math.max(pad, window.innerWidth - root.offsetWidth - pad);
+    const maxTop = Math.max(pad, window.innerHeight - root.offsetHeight - pad);
+    const left = Math.min(maxLeft, Math.max(pad, parseFloat(root.style.left) || pad));
+    const top = Math.min(maxTop, Math.max(pad, parseFloat(root.style.top) || pad));
+    root.style.left = `${left}px`;
+    root.style.top = `${top}px`;
+  };
+
+  const open = () => {
+    const point = data.site.points[0];
+    tip.hidden = true;
+    title.textContent = point.label;
+    root.setAttribute("aria-label", point.label);
+    body.innerHTML = `
+      <div class="float-stage">
+        <p class="float-kicker">${escapeHtml(point.label)}</p>
+        <p class="float-hero">${statValue(point)}</p>
+        <div class="float-note">${statCaption(point)}</div>
+        ${point.tooltip ? `<p class="float-copy">${escapeHtml(point.tooltip)}</p>` : ""}
+      </div>
+    `;
+    if (root.hidden) {
+      const width = Math.min(420, window.innerWidth - 32);
+      const height = Math.min(320, window.innerHeight - 32);
+      root.style.width = `${width}px`;
+      root.style.height = `${height}px`;
+      root.style.left = `${Math.round((window.innerWidth - width) / 2)}px`;
+      root.style.top = `${Math.round((window.innerHeight - height) / 2)}px`;
+      root.hidden = false;
+    }
+    root.classList.add("is-open");
+    clamp();
+    close.focus();
+  };
+
+  const shut = () => {
+    root.hidden = true;
+    root.classList.remove("is-open");
+    trigger.focus();
+  };
+
+  trigger.addEventListener("click", open);
+  close.addEventListener("click", shut);
+
+  let drag = null;
+  titlebar.addEventListener("pointerdown", (event) => {
+    if (event.target.closest(".float-close")) return;
+    drag = {
+      x: event.clientX,
+      y: event.clientY,
+      left: root.offsetLeft,
+      top: root.offsetTop
+    };
+    titlebar.setPointerCapture(event.pointerId);
+    root.classList.add("is-dragging");
+  });
+  titlebar.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    root.style.left = `${drag.left + (event.clientX - drag.x)}px`;
+    root.style.top = `${drag.top + (event.clientY - drag.y)}px`;
+    clamp();
+  });
+  titlebar.addEventListener("pointerup", () => {
+    drag = null;
+    root.classList.remove("is-dragging");
+  });
+
+  let resize = null;
+  handle.addEventListener("pointerdown", (event) => {
+    resize = {
+      x: event.clientX,
+      y: event.clientY,
+      width: root.offsetWidth,
+      height: root.offsetHeight
+    };
+    handle.setPointerCapture(event.pointerId);
+    root.classList.add("is-resizing");
+    event.preventDefault();
+  });
+  handle.addEventListener("pointermove", (event) => {
+    if (!resize) return;
+    const width = Math.min(window.innerWidth - 24, Math.max(minW, resize.width + (event.clientX - resize.x)));
+    const height = Math.min(window.innerHeight - 24, Math.max(minH, resize.height + (event.clientY - resize.y)));
+    root.style.width = `${width}px`;
+    root.style.height = `${height}px`;
+    clamp();
+  });
+  handle.addEventListener("pointerup", () => {
+    resize = null;
+    root.classList.remove("is-resizing");
+  });
+
+  window.addEventListener("resize", () => {
+    if (!root.hidden) clamp();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !root.hidden) shut();
   });
 }
 

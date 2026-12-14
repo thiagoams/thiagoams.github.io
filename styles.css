@@ -714,6 +714,122 @@ button, a { font: inherit; color: inherit; }
   color: var(--muted);
 }
 
+.float-window {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 200px;
+  background: var(--panel);
+  border: 1px solid #d9d9d9;
+  border-radius: 16px;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.12),
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 rgb(65 65 65 / 12%);
+  overflow: hidden;
+}
+
+.float-window[hidden] { display: none; }
+
+.float-chrome {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 10px 12px;
+}
+
+.float-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 10px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.float-window.is-dragging .float-titlebar,
+.float-window.is-resizing .float-titlebar { cursor: grabbing; }
+
+.float-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.float-split {
+  height: 3px;
+  flex: none;
+  background: #fff;
+  margin: 0 -10px;
+}
+
+.float-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 0 0 12px 12px;
+  border-top: none;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.float-body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.float-stage {
+  padding: 28px 24px 32px;
+}
+
+.float-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.float-hero {
+  margin: 8px 0 0;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.float-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.float-copy {
+  margin: 18px 0 0;
+  max-width: 36em;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.float-resize {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 50%, #8e8e8e 50%, #8e8e8e 62%, transparent 62%),
+    linear-gradient(135deg, transparent 68%, #8e8e8e 68%, #8e8e8e 80%, transparent 80%);
+}
+
 .tip {
   position: fixed;
   z-index: 5;
