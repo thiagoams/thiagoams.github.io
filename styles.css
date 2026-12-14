@@ -174,7 +174,7 @@ button, a { font: inherit; color: inherit; }
   background: transparent;
   border: 1px solid transparent;
   border-left-color: var(--line);
-  border-radius: 22px;
+  border-radius: 0;
   min-width: 0;
   padding: 4px 10px 8px;
   text-align: center;
@@ -189,12 +189,14 @@ button, a { font: inherit; color: inherit; }
   transition:
     background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stat:hover {
   background: rgb(117 251 253 / 10%);
   border-color: rgb(65 65 65 / 10%);
+  border-radius: 22px;
   box-shadow:
     inset 1px 1px 0 #ffffff,
     inset -1px -1px 0 rgb(61 184 186 / 45%);
