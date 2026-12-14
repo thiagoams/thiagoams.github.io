@@ -550,10 +550,10 @@ function bindAvatar() {
     depth <= 0.15
       ? { x: 0, y: 0, scale: 1, rot: 0 }
       : {
-          x: -depth * 6.2,
-          y: -depth * 4.8,
-          scale: Math.max(0.7, 1 - depth * 0.072),
-          rot: -5 - depth * 2.2,
+          x: -depth * 1.5,
+          y: -depth * 3,
+          scale: Math.max(0.78, 1 - depth * 0.048),
+          rot: -7 - depth * 0.85,
         }
   );
   const frame = (x, y, rot, scale) =>
@@ -581,33 +581,32 @@ function bindAvatar() {
     const front = cards[cards.length - 1];
     const incoming = cards[cards.length - 2];
     const backDepth = cards.length - 1;
-    const duration = 760;
+    const duration = 860;
     const timing = { duration, easing: "linear", fill: "forwards" };
     incoming.style.zIndex = "7";
     front.style.zIndex = "8";
-    // The leaving card stays above the pile until it is sitting in the back
-    // slot. It only slips behind the new front card after that trip is done.
+    // Out to the left in front, then back to the right underneath the card
+    // that just came forward.
+    const aside = frame(-62, 6, -10, 0.72);
     const leave = front.animate([
-      { transform: pose(0), zIndex: 8, offset: 0, easing: "cubic-bezier(0.28, 0.65, 0.3, 1)" },
-      { transform: frame(-16, -6, -10, 0.84), zIndex: 8, offset: 0.34, easing: "cubic-bezier(0.18, 0.7, 0.22, 1)" },
-      { transform: pose(backDepth), zIndex: 8, offset: 0.74 },
-      { transform: pose(backDepth), zIndex: 6, offset: 0.82 },
-      { transform: pose(backDepth), zIndex: 6, offset: 1 },
+      { transform: pose(0), zIndex: 8, offset: 0, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)" },
+      { transform: aside, zIndex: 8, offset: 0.42 },
+      { transform: aside, zIndex: 5, offset: 0.48, easing: "cubic-bezier(0.2, 0.55, 0.25, 1)" },
+      { transform: pose(backDepth), zIndex: 5, offset: 1 },
     ], timing);
     const moves = cards.slice(0, -1).map((card, index) => {
       const from = depthOf(index);
       const to = from - 1;
-      const frames = [
-        { transform: pose(from), offset: 0, easing: "cubic-bezier(0.22, 0.85, 0.28, 1)" },
-        { transform: pose(to), offset: 1 },
-      ];
-      if (to === 0) {
-        frames.splice(1, 0, {
-          transform: frame(2, -2, 2, 1.045),
-          offset: 0.62,
-          easing: "cubic-bezier(0.2, 0.8, 0.3, 1)",
-        });
-      }
+      const frames = to === 0
+        ? [
+            { transform: pose(from), offset: 0, easing: "cubic-bezier(0.22, 0.8, 0.28, 1)" },
+            { transform: pose(0), offset: 0.42 },
+            { transform: pose(0), offset: 1 },
+          ]
+        : [
+            { transform: pose(from), offset: 0, easing: "cubic-bezier(0.22, 0.85, 0.28, 1)" },
+            { transform: pose(to), offset: 1 },
+          ];
       return card.animate(frames, timing);
     });
     Promise.all([leave.finished, ...moves.map((anim) => anim.finished)]).then(() => {
