@@ -546,19 +546,27 @@ function bindAvatar() {
     (a, b) => Number(a.style.getPropertyValue("--z")) - Number(b.style.getPropertyValue("--z")),
   );
   const depthOf = (index) => cards.length - 1 - index;
-  const stack = (depth) => ({
-    y: -depth * 2.2,
-    scale: Math.max(0.74, 1 - depth * 0.055),
-    rot: depth <= 0.15 ? 0 : -7 - depth * 0.8,
-  });
+  const stack = (depth) => (
+    depth <= 0.15
+      ? { x: 0, y: 0, scale: 1, rot: 0 }
+      : {
+          x: -depth * 6.2,
+          y: -depth * 4.8,
+          scale: Math.max(0.7, 1 - depth * 0.072),
+          rot: -5 - depth * 2.2,
+        }
+  );
+  const frame = (x, y, rot, scale) =>
+    `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   const pose = (depth) => {
     const p = stack(depth);
-    return `translate3d(0, ${p.y.toFixed(2)}%, 0) rotate(${p.rot.toFixed(2)}deg) scale(${p.scale.toFixed(3)})`;
+    return frame(p.x, p.y, p.rot, p.scale);
   };
   const place = () => {
     cards.forEach((card, index) => {
       const p = stack(depthOf(index));
       card.style.zIndex = String(index + 1);
+      card.style.setProperty("--stack-x", `${p.x.toFixed(2)}%`);
       card.style.setProperty("--stack-y", `${p.y.toFixed(2)}%`);
       card.style.setProperty("--stack-rot", `${p.rot.toFixed(2)}deg`);
       card.style.setProperty("--stack-scale", p.scale.toFixed(3));
@@ -571,30 +579,36 @@ function bindAvatar() {
     if (busy || !avatar.classList.contains("is-ready")) return;
     busy = true;
     const front = cards[cards.length - 1];
+    const incoming = cards[cards.length - 2];
     const backDepth = cards.length - 1;
-    const ease = "cubic-bezier(0.4, 0.05, 0.2, 1)";
-    const duration = 620;
+    const duration = 760;
+    const timing = { duration, easing: "linear", fill: "forwards" };
+    incoming.style.zIndex = "7";
     front.style.zIndex = "8";
+    // The leaving card stays above the pile until it is sitting in the back
+    // slot. It only slips behind the new front card after that trip is done.
     const leave = front.animate([
-      { transform: pose(0), zIndex: 8, offset: 0 },
-      { transform: "translate3d(-40%, -3%, 0) rotate(-8deg) scale(0.84)", zIndex: 8, offset: 0.42 },
-      { transform: "translate3d(-40%, -5%, 0) rotate(-10deg) scale(0.74)", zIndex: 8, offset: 0.62 },
-      { transform: pose(backDepth), zIndex: 1, offset: 1 },
-    ], { duration, easing: ease, fill: "forwards" });
+      { transform: pose(0), zIndex: 8, offset: 0, easing: "cubic-bezier(0.28, 0.65, 0.3, 1)" },
+      { transform: frame(-16, -6, -10, 0.84), zIndex: 8, offset: 0.34, easing: "cubic-bezier(0.18, 0.7, 0.22, 1)" },
+      { transform: pose(backDepth), zIndex: 8, offset: 0.74 },
+      { transform: pose(backDepth), zIndex: 6, offset: 0.82 },
+      { transform: pose(backDepth), zIndex: 6, offset: 1 },
+    ], timing);
     const moves = cards.slice(0, -1).map((card, index) => {
       const from = depthOf(index);
       const to = from - 1;
       const frames = [
-        { transform: pose(from), offset: 0 },
+        { transform: pose(from), offset: 0, easing: "cubic-bezier(0.22, 0.85, 0.28, 1)" },
         { transform: pose(to), offset: 1 },
       ];
       if (to === 0) {
         frames.splice(1, 0, {
-          transform: "translate3d(2%, -3%, 0) rotate(3deg) scale(1.05)",
-          offset: 0.68,
+          transform: frame(2, -2, 2, 1.045),
+          offset: 0.62,
+          easing: "cubic-bezier(0.2, 0.8, 0.3, 1)",
         });
       }
-      return card.animate(frames, { duration, easing: ease, fill: "forwards" });
+      return card.animate(frames, timing);
     });
     Promise.all([leave.finished, ...moves.map((anim) => anim.finished)]).then(() => {
       cards.unshift(cards.pop());
