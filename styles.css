@@ -67,7 +67,8 @@ button, a { font: inherit; color: inherit; }
   position: absolute;
   inset: 0;
   border-radius: 26px;
-  background: var(--tone);
+  background: var(--tone) center / cover no-repeat;
+  overflow: hidden;
   transform: translate3d(calc(var(--x) * var(--fan)), calc(var(--y) * var(--fan)), 0) rotate(calc(var(--r) * var(--fan)));
   transform-origin: 50% 60%;
   z-index: var(--z);
@@ -80,6 +81,12 @@ button, a { font: inherit; color: inherit; }
 
 .avatar-card.is-photo {
   background: var(--avatar) url("assets/avatar.png") center / cover no-repeat;
+}
+
+.avatar-card.is-art {
+  background-color: #111;
+  background-image: url("assets/avatar-mush.png");
+  background-size: 128%;
 }
 
 .avatar.is-stacked .avatar-card {

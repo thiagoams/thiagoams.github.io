@@ -290,7 +290,7 @@ function shell(site) {
           <span class="avatar-card" style="--tone:#a44dff;--x:8%;--y:11%;--r:-14deg;--delay:0ms;--z:1"></span>
           <span class="avatar-card" style="--tone:#3a5bff;--x:72%;--y:5%;--r:-7deg;--delay:28ms;--z:3"></span>
           <span class="avatar-card is-photo" style="--x:136%;--y:-7%;--r:0deg;--delay:56ms;--z:5"></span>
-          <span class="avatar-card" style="--tone:#ff8f1f;--x:200%;--y:4%;--r:8deg;--delay:28ms;--z:4"></span>
+          <span class="avatar-card is-art" style="--x:200%;--y:4%;--r:8deg;--delay:28ms;--z:4"></span>
           <span class="avatar-card" style="--tone:#3dae62;--x:264%;--y:13%;--r:14deg;--delay:0ms;--z:2"></span>
         </div>
         <div class="bio">
