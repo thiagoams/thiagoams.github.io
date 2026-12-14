@@ -719,14 +719,11 @@ button, a { font: inherit; color: inherit; }
 @keyframes float-pop {
   0% {
     opacity: 0;
-    transform: scale(0.04);
-  }
-  58% {
-    opacity: 1;
-    transform: scale(1.12);
+    transform: scale(0.12);
   }
   78% {
-    transform: scale(0.96);
+    opacity: 1;
+    transform: scale(1.02);
   }
   100% {
     opacity: 1;
@@ -739,13 +736,9 @@ button, a { font: inherit; color: inherit; }
     opacity: 1;
     transform: scale(1);
   }
-  35% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
   100% {
     opacity: 0;
-    transform: scale(0.04);
+    transform: scale(0.12);
   }
 }
 
@@ -770,11 +763,11 @@ button, a { font: inherit; color: inherit; }
 .float-window[hidden] { display: none; }
 
 .float-window.is-open {
-  animation: float-pop 0.42s cubic-bezier(0.22, 1.6, 0.36, 1) both;
+  animation: float-pop 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) both;
 }
 
 .float-window.is-closing {
-  animation: float-shrink 0.22s cubic-bezier(0.4, 0, 0.7, 0.15) both;
+  animation: float-shrink 0.16s cubic-bezier(0.4, 0, 0.8, 0.2) both;
   pointer-events: none;
 }
 
