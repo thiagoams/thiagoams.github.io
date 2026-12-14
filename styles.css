@@ -765,7 +765,7 @@ button, a { font: inherit; color: inherit; }
   height: 3px;
   flex: none;
   background: #fff;
-  margin: 0 -10px;
+  margin: 0 -4px;
 }
 
 .float-body {
