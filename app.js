@@ -573,25 +573,32 @@ function bindAvatar() {
     front.style.zIndex = "8";
     const off = `translate3d(-26%, -6%, 0) rotate(${-4 * dir}deg) scale(1)`;
     const away = `translate3d(-22%, -8%, 0) rotate(${-3 * dir}deg) scale(0.82)`;
+    const spring = "cubic-bezier(0.22, 1.35, 0.36, 1)";
     const lift = front.animate([
       { transform: pose(0), boxShadow: "0 0 0 transparent", offset: 0 },
-      { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)", offset: 0.42 },
+      { transform: off, boxShadow: "0 14px 20px rgb(34 34 34 / 16%)", offset: 0.34 },
+      { transform: `translate3d(-24%, -10%, 0) rotate(${-5 * dir}deg) scale(0.72)`, offset: 0.72 },
       { transform: away, boxShadow: "0 8px 14px rgb(34 34 34 / 10%)", offset: 1 },
-    ], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
-    const settle = "cubic-bezier(0.22, 1, 0.36, 1)";
+    ], { duration: 340, easing: spring, fill: "forwards" });
     const deals = cards.slice(0, -1).map((card, index) => {
       const from = depthOf(index);
+      const to = from - 1;
+      const hop = to === 0
+        ? "translate3d(0, -5%, 0) scale(1.08)"
+        : pose(to - 0.45);
       return card.animate([
-        { transform: pose(from) },
-        { transform: pose(from - 1) },
-      ], { duration: 340, easing: settle, delay: 120, fill: "forwards" });
+        { transform: pose(from), offset: 0 },
+        { transform: hop, offset: 0.58 },
+        { transform: pose(to), offset: 1 },
+      ], { duration: 460, easing: spring, delay: 80, fill: "forwards" });
     });
     lift.finished.then(() => {
       front.style.zIndex = "1";
       const tuck = front.animate([
-        { transform: away, boxShadow: "0 8px 14px rgb(34 34 34 / 10%)" },
-        { transform: pose(backDepth), boxShadow: "0 0 0 transparent" },
-      ], { duration: 220, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+        { transform: away, boxShadow: "0 8px 14px rgb(34 34 34 / 10%)", offset: 0 },
+        { transform: pose(backDepth + 0.7), offset: 0.62 },
+        { transform: pose(backDepth), boxShadow: "0 0 0 transparent", offset: 1 },
+      ], { duration: 300, easing: spring, fill: "forwards" });
       Promise.all([tuck.finished, ...deals.map((anim) => anim.finished)]).then(() => {
         cards.unshift(cards.pop());
         place();
