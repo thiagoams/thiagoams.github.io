@@ -484,7 +484,6 @@ function bindFloatWindow() {
           <h2 class="float-title"></h2>
           <button class="icon-button float-close" type="button" aria-label="Close">${ICONS.close}</button>
         </div>
-        <div class="float-split" aria-hidden="true"></div>
         <div class="float-body"></div>
       </div>
       <div class="float-resize" aria-hidden="true"></div>
