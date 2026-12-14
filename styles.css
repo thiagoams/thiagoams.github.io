@@ -98,7 +98,7 @@ button, a { font: inherit; color: inherit; }
 }
 
 .avatar.is-stacked .avatar-card {
-  transform: none;
+  transform: translate3d(0, var(--stack-y, 0%), 0) scale(var(--stack-scale, 1));
   box-shadow: none;
 }
 

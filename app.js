@@ -545,7 +545,20 @@ function bindAvatar() {
   const cards = [...avatar.querySelectorAll(".avatar-card")].sort(
     (a, b) => Number(a.style.getPropertyValue("--z")) - Number(b.style.getPropertyValue("--z")),
   );
-  const place = () => cards.forEach((card, index) => { card.style.zIndex = String(index + 1); });
+  const depthOf = (index) => cards.length - 1 - index;
+  const pose = (depth) => {
+    const y = (-depth * 2.6).toFixed(2);
+    const scale = (1 - depth * 0.05).toFixed(3);
+    return `translate3d(0, ${y}%, 0) scale(${scale})`;
+  };
+  const place = () => {
+    cards.forEach((card, index) => {
+      const depth = depthOf(index);
+      card.style.zIndex = String(index + 1);
+      card.style.setProperty("--stack-y", `${(-depth * 2.6).toFixed(2)}%`);
+      card.style.setProperty("--stack-scale", (1 - depth * 0.05).toFixed(3));
+    });
+  };
   place();
 
   let busy = false;
@@ -556,31 +569,36 @@ function bindAvatar() {
     const dir = turn % 2 === 0 ? 1 : -1;
     turn += 1;
     const front = cards[cards.length - 1];
-    const next = cards[cards.length - 2];
+    const backDepth = cards.length - 1;
     front.style.zIndex = "8";
-    const off = `translate3d(-26%, -6%, 0) rotate(${-4 * dir}deg)`;
+    const off = `translate3d(-26%, -6%, 0) rotate(${-4 * dir}deg) scale(1)`;
+    const away = `translate3d(-22%, -8%, 0) rotate(${-3 * dir}deg) scale(0.82)`;
     const lift = front.animate([
-      { transform: "translate3d(0,0,0) rotate(0deg)", boxShadow: "0 0 0 transparent" },
-      { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)" },
-    ], { duration: 170, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
-    const deal = next.animate([
-      { transform: "scale(0.985)" },
-      { transform: "scale(1)" },
-    ], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", delay: 80, fill: "forwards" });
+      { transform: pose(0), boxShadow: "0 0 0 transparent", offset: 0 },
+      { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)", offset: 0.42 },
+      { transform: away, boxShadow: "0 8px 14px rgb(34 34 34 / 10%)", offset: 1 },
+    ], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+    const settle = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const deals = cards.slice(0, -1).map((card, index) => {
+      const from = depthOf(index);
+      return card.animate([
+        { transform: pose(from) },
+        { transform: pose(from - 1) },
+      ], { duration: 340, easing: settle, delay: 120, fill: "forwards" });
+    });
     lift.finished.then(() => {
       front.style.zIndex = "1";
-      next.style.zIndex = "7";
       const tuck = front.animate([
-        { transform: off, boxShadow: "0 12px 18px rgb(34 34 34 / 14%)" },
-        { transform: "translate3d(0,0,0) rotate(0deg)", boxShadow: "0 0 0 transparent" },
-      ], { duration: 190, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
-      Promise.all([tuck.finished, deal.finished]).then(() => {
+        { transform: away, boxShadow: "0 8px 14px rgb(34 34 34 / 10%)" },
+        { transform: pose(backDepth), boxShadow: "0 0 0 transparent" },
+      ], { duration: 220, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+      Promise.all([tuck.finished, ...deals.map((anim) => anim.finished)]).then(() => {
         cards.unshift(cards.pop());
+        place();
         for (const card of cards) {
           for (const anim of card.getAnimations()) anim.cancel();
           card.style.boxShadow = "";
         }
-        place();
         busy = false;
       });
     });
