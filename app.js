@@ -532,6 +532,8 @@ function bindFloatWindow() {
       root.style.top = `${Math.round((window.innerHeight - height) / 2)}px`;
       root.hidden = false;
     }
+    root.classList.remove("is-open");
+    void root.offsetWidth;
     root.classList.add("is-open");
     clamp();
     close.focus();

@@ -384,6 +384,7 @@ button, a { font: inherit; color: inherit; }
   .contact,
   .contact-glyph,
   .contact-label span { transition: none; }
+  .float-window.is-open { animation: none; }
 }
 
 #stage {
@@ -714,6 +715,21 @@ button, a { font: inherit; color: inherit; }
   color: var(--muted);
 }
 
+@keyframes float-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.025) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .float-window {
   position: fixed;
   z-index: 40;
@@ -729,9 +745,14 @@ button, a { font: inherit; color: inherit; }
     inset 1px 1px 0 #ffffff,
     inset -1px -1px 0 rgb(65 65 65 / 12%);
   overflow: hidden;
+  transform-origin: center center;
 }
 
 .float-window[hidden] { display: none; }
+
+.float-window.is-open {
+  animation: float-pop 0.52s cubic-bezier(0.34, 1.4, 0.36, 1) both;
+}
 
 .float-chrome {
   display: flex;
