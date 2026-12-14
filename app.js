@@ -11,7 +11,8 @@ const ICONS = {
   star: '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="#111" d="M8 1.3 9.8 5l4.1.6-3 2.9.7 4.1L8 10.7 4.4 12.6l.7-4.1-3-2.9L6.2 5z"/></svg>',
   collapse: '<svg class="collapse-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 4.1h6.4M1.5 8h4.9M1.5 11.9h3.5" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round"/><g class="chev-down"><path d="M10.5 3.15 12.25 5.05 14 3.15" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g><g class="chev-up"><path d="M10.5 12.85 12.25 10.95 14 12.85" fill="none" stroke="#222" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
   sidebar: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.7" y="2.5" width="12.6" height="11" rx="1.8" fill="none" stroke="#222" stroke-width="1.5"/><path d="M6.1 2.5v11" stroke="#222" stroke-width="1.5"/></svg>',
-  close: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/></svg>'
+  close: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  tap: '<svg class="tap-hand" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9.2 20.5c-.9 0-1.7-.7-1.7-1.7v-6.1c0-.4-.2-.8-.5-1.1L5.2 9.8c-.5-.5-.5-1.3 0-1.8.5-.5 1.3-.5 1.8 0l1.5 1.5V4.8c0-.7.6-1.3 1.3-1.3s1.3.6 1.3 1.3v5.2h.5V3.3c0-.7.6-1.3 1.3-1.3s1.3.6 1.3 1.3v6.7h.5V4.2c0-.7.6-1.3 1.3-1.3s1.3.6 1.3 1.3v5.8h.5V5.8c0-.7.6-1.3 1.3-1.3s1.3.6 1.3 1.3v8.2c0 3.5-2.8 6.5-6.3 6.5H9.2z" fill="#222"/></svg>'
 };
 
 const openIds = new Set();
@@ -295,7 +296,7 @@ function shell(site) {
           const floats = index === 0;
           const tip = floats ? "" : ` data-tip="${escapeHtml(point.tooltip || point.caption || "")}"`;
           const guide = floats
-            ? `<span class="tap-guide" aria-hidden="true"><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-label">TAP!</span></span>`
+            ? `<span class="tap-guide" aria-hidden="true"><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-hand-wrap">${ICONS.tap}</span><span class="tap-label">TAP!</span></span>`
             : "";
           return `
           <button class="stat" type="button"${tip}${floats ? ' data-float="true"' : ""}>
