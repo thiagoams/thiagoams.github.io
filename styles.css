@@ -36,7 +36,7 @@ button, a { font: inherit; color: inherit; }
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 28px 36px 18px;
+  padding: 28px 36px 18px 142px;
   gap: 26px;
 }
 

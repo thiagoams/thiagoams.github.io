@@ -546,16 +546,17 @@ function bindAvatar() {
     (a, b) => Number(a.style.getPropertyValue("--z")) - Number(b.style.getPropertyValue("--z")),
   );
   const depthOf = (index) => cards.length - 1 - index;
-  const stack = (depth) => (
-    depth <= 0.15
-      ? { x: 0, y: 0, scale: 1, rot: 0 }
-      : {
-          x: -depth * 1.5,
-          y: -depth * 3,
-          scale: Math.max(0.78, 1 - depth * 0.048),
-          rot: -7 - depth * 0.85,
-        }
-  );
+  const stack = (depth) => {
+    if (depth <= 0.15) return { x: 0, y: 0, scale: 1, rot: 0 };
+    // Only the rearmost card sits out to the left. The ones in front stay in the pile.
+    if (depth >= cards.length - 1.2) return { x: -44, y: -1, scale: 0.84, rot: -14 };
+    return {
+      x: -depth * 2,
+      y: -depth * 2.2,
+      scale: Math.max(0.9, 1 - depth * 0.028),
+      rot: -6 - depth * 0.7,
+    };
+  };
   const frame = (x, y, rot, scale) =>
     `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   const pose = (depth) => {
@@ -581,17 +582,16 @@ function bindAvatar() {
     const front = cards[cards.length - 1];
     const incoming = cards[cards.length - 2];
     const backDepth = cards.length - 1;
-    const duration = 860;
+    const duration = 900;
     const timing = { duration, easing: "linear", fill: "forwards" };
     incoming.style.zIndex = "7";
     front.style.zIndex = "8";
-    // Out to the left in front, then back to the right underneath the card
-    // that just came forward.
-    const aside = frame(-62, 6, -10, 0.72);
+    // Park fully to the left of the pile, then slide back in behind the new front card.
+    const aside = frame(-102, 0, -14, 0.82);
     const leave = front.animate([
-      { transform: pose(0), zIndex: 8, offset: 0, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)" },
-      { transform: aside, zIndex: 8, offset: 0.42 },
-      { transform: aside, zIndex: 5, offset: 0.48, easing: "cubic-bezier(0.2, 0.55, 0.25, 1)" },
+      { transform: pose(0), zIndex: 8, offset: 0, easing: "cubic-bezier(0.4, 0.05, 0.2, 1)" },
+      { transform: aside, zIndex: 8, offset: 0.4 },
+      { transform: aside, zIndex: 5, offset: 0.48, easing: "cubic-bezier(0.22, 0.6, 0.2, 1)" },
       { transform: pose(backDepth), zIndex: 5, offset: 1 },
     ], timing);
     const moves = cards.slice(0, -1).map((card, index) => {
@@ -600,7 +600,7 @@ function bindAvatar() {
       const frames = to === 0
         ? [
             { transform: pose(from), offset: 0, easing: "cubic-bezier(0.22, 0.8, 0.28, 1)" },
-            { transform: pose(0), offset: 0.42 },
+            { transform: pose(0), offset: 0.36 },
             { transform: pose(0), offset: 1 },
           ]
         : [
