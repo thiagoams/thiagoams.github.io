@@ -297,7 +297,7 @@ function shell(site) {
         <div class="bio">
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
-          <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
+          <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${escapeHtml(site.email)}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
         </div>
       </div>
       <div class="stats">
@@ -655,12 +655,24 @@ function bindContact() {
   const button = $(".contact");
   const tip = $("#tip");
   const copyTip = button.dataset.tip;
+  const idle = button.querySelector(".is-idle");
+  const address = button.querySelector(".is-address");
+  const done = button.querySelector(".is-done");
+  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   let timer = 0;
   let settle = 0;
-  const springWidth = (copied) => {
+  const syncAria = () => {
+    const copied = button.classList.contains("is-copied");
+    const open = button.classList.contains("is-open");
+    idle.toggleAttribute("aria-hidden", copied || open);
+    address.toggleAttribute("aria-hidden", copied || !open);
+    done.toggleAttribute("aria-hidden", !copied);
+  };
+  const springTo = (mutate) => {
     const from = button.getBoundingClientRect().width;
     button.style.width = `${from}px`;
-    button.classList.toggle("is-copied", copied);
+    mutate();
+    syncAria();
     button.style.width = "auto";
     const to = button.getBoundingClientRect().width;
     button.style.width = `${from}px`;
@@ -670,6 +682,19 @@ function bindContact() {
     clearTimeout(settle);
     settle = setTimeout(() => { button.style.width = ""; }, 680);
   };
+  const setOpen = (open) => {
+    if (button.classList.contains("is-open") === open) return;
+    springTo(() => button.classList.toggle("is-open", open));
+  };
+  button.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch" || !fineHover.matches) return;
+    setOpen(true);
+  });
+  button.addEventListener("pointerleave", () => setOpen(false));
+  button.addEventListener("focus", () => {
+    if (button.matches(":focus-visible")) setOpen(true);
+  });
+  button.addEventListener("blur", () => setOpen(false));
   button.addEventListener("click", async () => {
     const email = button.dataset.email;
     try {
@@ -686,16 +711,12 @@ function bindContact() {
       field.remove();
     }
     tip.hidden = true;
-    springWidth(true);
+    springTo(() => button.classList.add("is-copied"));
     button.dataset.tip = "Copied";
-    button.querySelector(".is-idle").setAttribute("aria-hidden", "true");
-    button.querySelector(".is-done").removeAttribute("aria-hidden");
     clearTimeout(timer);
     timer = setTimeout(() => {
-      springWidth(false);
+      springTo(() => button.classList.remove("is-copied"));
       button.dataset.tip = copyTip;
-      button.querySelector(".is-done").setAttribute("aria-hidden", "true");
-      button.querySelector(".is-idle").removeAttribute("aria-hidden");
     }, 1600);
   });
 }

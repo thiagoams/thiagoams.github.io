@@ -167,13 +167,15 @@ html.avatar-fanning { overflow-x: clip; }
 }
 
 .contact:hover .contact-glyph.is-mail,
-.contact:focus-visible .contact-glyph.is-mail {
+.contact:focus-visible .contact-glyph.is-mail,
+.contact.is-open .contact-glyph.is-mail {
   opacity: 0;
   transform: translateY(-5px) scale(0.72);
 }
 
 .contact:hover .contact-glyph.is-copy,
-.contact:focus-visible .contact-glyph.is-copy {
+.contact:focus-visible .contact-glyph.is-copy,
+.contact.is-open .contact-glyph.is-copy {
   opacity: 1;
   transform: none;
 }
@@ -197,6 +199,7 @@ html.avatar-fanning { overflow-x: clip; }
   transition: opacity 0.22s ease, transform 0.5s cubic-bezier(0.34, 1.45, 0.36, 1);
 }
 
+.contact-label .is-address,
 .contact-label .is-done {
   position: absolute;
   left: 0;
@@ -206,7 +209,23 @@ html.avatar-fanning { overflow-x: clip; }
   pointer-events: none;
 }
 
-.contact.is-copied .contact-label .is-idle {
+.contact.is-open:not(.is-copied) .contact-label .is-idle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.contact.is-open:not(.is-copied) .contact-label .is-address {
+  position: relative;
+  opacity: 1;
+  transform: none;
+}
+
+.contact.is-copied .contact-label .is-idle,
+.contact.is-copied .contact-label .is-address {
   position: absolute;
   left: 0;
   top: 0;
