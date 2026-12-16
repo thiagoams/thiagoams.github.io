@@ -582,7 +582,7 @@ function bindAvatar() {
     const front = cards[cards.length - 1];
     const incoming = cards[cards.length - 2];
     const backDepth = cards.length - 1;
-    const duration = 900;
+    const duration = 675;
     const timing = { duration, easing: "linear", fill: "forwards" };
     incoming.style.zIndex = "7";
     front.style.zIndex = "8";
