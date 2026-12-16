@@ -1,4 +1,5 @@
 const ICONS = {
+  mail: '<svg class="contact-glyph is-mail" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.7" y="3.3" width="12.6" height="9.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 4.3 8 8.5l5.8-4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   copy: '<svg class="contact-glyph is-copy" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.4" y="5.4" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 5.2V3.7c0-.8-.7-1.5-1.5-1.5H3.7c-.8 0-1.5.7-1.5 1.5v5.3c0 .8.7 1.5 1.5 1.5h1.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
   check: '<svg class="contact-glyph is-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 8.3 6.5 11.5 12.8 4.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   person: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="3.1" fill="none" stroke="#111" stroke-width="1.8"/><path d="M5.6 19.2c1.3-3 3.5-4.5 6.4-4.5s5.1 1.5 6.4 4.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -296,7 +297,7 @@ function shell(site) {
         <div class="bio">
           <h1>${escapeHtml(site.name)}</h1>
           <p class="tagline">${escapeHtml(site.tagline)}</p>
-          <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
+          <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
         </div>
       </div>
       <div class="stats">

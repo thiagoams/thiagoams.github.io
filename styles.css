@@ -157,17 +157,31 @@ html.avatar-fanning { overflow-x: clip; }
 .contact-glyph {
   position: absolute;
   inset: 0;
-  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.22s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.contact-glyph.is-copy,
 .contact-glyph.is-check {
   opacity: 0;
-  transform: scale(0.55);
+  transform: translateY(5px) scale(0.72);
 }
 
+.contact:hover .contact-glyph.is-mail,
+.contact:focus-visible .contact-glyph.is-mail {
+  opacity: 0;
+  transform: translateY(-5px) scale(0.72);
+}
+
+.contact:hover .contact-glyph.is-copy,
+.contact:focus-visible .contact-glyph.is-copy {
+  opacity: 1;
+  transform: none;
+}
+
+.contact.is-copied .contact-glyph.is-mail,
 .contact.is-copied .contact-glyph.is-copy {
   opacity: 0;
-  transform: scale(0.55);
+  transform: translateY(-5px) scale(0.72);
 }
 
 .contact.is-copied .contact-glyph.is-check {
