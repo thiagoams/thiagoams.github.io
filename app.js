@@ -661,7 +661,6 @@ function bindContact() {
   const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   let timer = 0;
   let settle = 0;
-  let pop = null;
   const syncAria = () => {
     const copied = button.classList.contains("is-copied");
     const open = button.classList.contains("is-open");
@@ -670,8 +669,6 @@ function bindContact() {
     done.toggleAttribute("aria-hidden", !copied);
   };
   const springTo = (mutate) => {
-    pop?.cancel();
-    button.style.transform = "";
     const from = button.getBoundingClientRect().width;
     button.style.width = `${from}px`;
     mutate();
@@ -681,14 +678,6 @@ function bindContact() {
     button.style.width = `${from}px`;
     requestAnimationFrame(() => {
       button.style.width = `${to}px`;
-      if (motionQuery.matches) return;
-      pop?.cancel();
-      pop = button.animate([
-        { transform: "scale(1)", offset: 0 },
-        { transform: "scale(0.92)", offset: 0.28 },
-        { transform: "scale(1.06)", offset: 0.62 },
-        { transform: "scale(1)", offset: 1 },
-      ], { duration: 620, easing: "linear" });
     });
     clearTimeout(settle);
     settle = setTimeout(() => { button.style.width = ""; }, 680);
