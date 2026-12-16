@@ -133,6 +133,7 @@ html.avatar-fanning { overflow-x: clip; }
   padding: 8px 14px 8px 12px;
   cursor: pointer;
   overflow: hidden;
+  transform-origin: center;
   box-shadow:
     inset 1px 1px 0 #ffffff,
     inset -1px -1px 0 #3db8ba;
