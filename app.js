@@ -546,17 +546,16 @@ function bindAvatar() {
     (a, b) => Number(a.style.getPropertyValue("--z")) - Number(b.style.getPropertyValue("--z")),
   );
   const depthOf = (index) => cards.length - 1 - index;
-  const stack = (depth) => {
-    if (depth <= 0.15) return { x: 0, y: 0, scale: 1, rot: 0 };
-    // Only the rearmost card sits out to the left. The ones in front stay in the pile.
-    if (depth >= cards.length - 1.2) return { x: -44, y: -1, scale: 0.84, rot: -14 };
-    return {
-      x: -depth * 2,
-      y: -depth * 2.2,
-      scale: Math.max(0.9, 1 - depth * 0.028),
-      rot: -6 - depth * 0.7,
-    };
-  };
+  const stack = (depth) => (
+    depth <= 0.15
+      ? { x: 0, y: 0, scale: 1, rot: 0 }
+      : {
+          x: 0,
+          y: 0,
+          scale: Math.max(0.86, 1 - depth * 0.03),
+          rot: 0,
+        }
+  );
   const frame = (x, y, rot, scale) =>
     `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
   const pose = (depth) => {
