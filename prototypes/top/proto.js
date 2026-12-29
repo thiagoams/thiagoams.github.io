@@ -741,10 +741,6 @@
         fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text class="hot pop" x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
     ];
     const N = stops.length, digits = "0123456789".split("").concat("0").map((d) => `<i>${d}</i>`).join("");
-    const ratio = { loko2: 0.713, haha: 1.4, mush: 1, loko1: 0.713 };
-    const mini3 = (s, i) => `<svg viewBox="-14 -4 208 106" style="background:${`rgb(${s.bg.join(" ")})`}">${i ? s.fill || "" : '<image href="art/fly.webp" x="42" y="6" width="100" height="73"/>'}
-      ${["#17191b", `rgb(${s.cord.join(" ")})`].map((c, n) => `<path class="run" pathLength="1" d="M ${i ? s.start : -14} 94 ${s.ink}" fill="none" stroke="${c}" stroke-width="${n ? 4.5 : 8}" stroke-linejoin="round"/>`).join("")}
-      ${(s.art || []).map(([n, x, w]) => `<image href="art/${n}.webp" x="${x}" y="17" width="${w}" height="${w * ratio[n]}"/>`).join("")}</svg>`;
     el.innerHTML = `
       <div class="view">
         ${stops.map((s) => `<svg class="lay under" aria-hidden="true"><g class="fill">${s.fill || ""}</g></svg>`).join("")}
@@ -759,13 +755,13 @@
       <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
       <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
       <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
-      <nav class="line-nav" aria-label="Timeline stops"><span class="slab"></span><div class="peek" aria-hidden="true">${stops.map((s, i) => `<div>${mini3(s, i)}<b>${s.year}</b></div>`).join("")}</div>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
+      <nav class="line-nav" aria-label="Timeline stops"><svg class="goo" aria-hidden="true"><path/></svg>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
     wireContact(el);
     const $$ = (q) => [...el.querySelectorAll(q)], one = (q) => el.querySelector(q);
     const reel = one(".reel"), canvas = one("canvas"), ctx = canvas.getContext("2d"), handle = one(".grip-a"), pill = one(".year"), hint = one(".hint");
     const bug = one(".fly"), flip = one(".flip"), mini = one(".mini"), wheels = $$(".year b");
     const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
-    const ghost = one(".ghost"), ghostText = one(".ghost span"), slab = one(".slab"), peek = one(".peek"), hots = $$(".under .hot");
+    const ghost = one(".ghost"), ghostText = one(".ghost span"), hots = $$(".under .hot");
     const STEP = 5;
     // The mouse over the scene, and the spot on the cord it is pulling.
     let mouse = null, lean = 0, leanTo = 0, bandDir = 0, onArrow = false;
@@ -923,7 +919,7 @@
       bug.classList.toggle("air", !settled || onArrow); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
       mini.classList.toggle("in", p > 0.55); hint.classList.toggle("off", touched || p > 0.02);
       const stop = Math.round(p);
-      if (stop !== on) { on = stop; if (!peek.classList.contains("on")) home(); tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
+      if (stop !== on) { on = stop; home(); tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
       return moving;
     };
     const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = (draw(still.matches ? 0 : Math.max(dt, 0.001), now) || pull) && active ? requestAnimationFrame(step) : 0; };
@@ -1020,27 +1016,60 @@
     reel.addEventListener("pointerdown", (e) => { press = e.button ? null : { x: e.clientX, dir: bandDir, at: on }; });
     reel.addEventListener("click", (e) => { if (press?.dir && Math.abs(e.clientX - press.x) < 5) { lift(0); hold(); go(press.at + press.dir); } press = null; });
 
-    // The names: a slab slides under them and a small drawing of the stop pops up.
-    const nav = one(".line-nav"), cards = [...peek.children];
-    const slide = (n, open) => {
-      const b = tabs[n]; if (!b.offsetWidth) return;
-      slab.style.width = `${Math.min(b.offsetWidth, 112)}px`; slab.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - Math.min(b.offsetWidth, 112) / 2}px)`;
-      const c = clampN(b.offsetLeft + b.offsetWidth / 2, 90 - nav.offsetLeft, W - 90 - nav.offsetLeft);
-      if (!peek.classList.contains("on")) { peek.style.transition = "none"; peek.style.left = `${c}px`; void peek.offsetWidth; peek.style.transition = ""; } else peek.style.left = `${c}px`;
-      peek.classList.toggle("on", open); leanTo = open ? Math.sign(n - on) * 12 : 0;
-      if (open) cards.forEach((d, q) => d.classList.toggle("on", q === n));
-      run();
+    // The names: the marker of the current stop stretches like jelly to the name under the mouse, and lets go of the old one on click.
+    const nav = one(".line-nav"), jelly = one(".goo path");
+    const tail = { x: 0, v: 0, to: 0 }, front = { x: 0, v: 0, to: 0 };
+    let over = -1, chosen = -1, pullX = 0, gooRaf = 0, gooLast = 0, aimT = 0, boxW = 0;
+    const jellyPath = () => {
+      const gap = Math.abs(front.x - tail.x), s = Math.min(1, gap / (boxW * 1.5)), H = 17, cy = 22;
+      const speed = clampN((front.v - tail.v) / 1600, -1, 1), fast = Math.abs(speed);
+      const R = 14, box = (x, c, w, h) => { const d = Math.abs(x - c) - w / 2 + R; return d > R ? 0 : d <= 0 ? h : h - R + Math.sqrt(R * R - d * d); };
+      const wt = boxW * (1 - 0.16 * s), ht = H * (1 - 0.14 * s), wf = boxW * (1 - 0.06 * s + 0.14 * fast), hf = H * (1 - 0.16 * fast);
+      const dir = Math.sign(front.x - tail.x) || 1, a = tail.x + dir * (wt / 2 - R), b = front.x - dir * (wf / 2 - R), span = (b - a) * dir;
+      const thin = 2.2 + (H - 3) * Math.exp(-Math.max(0, span) / 75), run = Math.min(span / 2, 46);
+      const x0 = Math.min(tail.x - wt / 2, front.x - wf / 2), x1 = Math.max(tail.x + wt / 2, front.x + wf / 2), n = Math.ceil((x1 - x0) / 0.7);
+      let top = "", low = "";
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + (x1 - x0) * i / n, t = (x - a) / (b - a || 1);
+        let h = Math.max(box(x, tail.x, wt, ht), box(x, front.x, wf, hf));
+        let y = cy;
+        if (span > 0 && t > 0 && t < 1) {
+          // One soft S from each body into the thread between them.
+          const near = t < 0.5, e = Math.min(1, (near ? t : 1 - t) * span / run), body = near ? ht : hf;
+          h = thin + (body - thin) * (0.5 + 0.5 * Math.cos(e * Math.PI));
+          y += Math.sin(t * Math.PI) ** 2 * speed * 9;
+        }
+        top += `${i ? "L" : "M"}${x.toFixed(1)} ${(y - h).toFixed(2)}`; low = `L${x.toFixed(1)} ${(y + h).toFixed(2)}` + low;
+      }
+      jelly.setAttribute("d", top + low + "Z");
     };
-    home = () => slide(Math.max(0, on), false);
+    const gooStep = (now) => {
+      const dt = Math.min(0.032, (now - gooLast) / 1000 || 0.016); gooLast = now;
+      for (const [q, k, c] of [[front, 300, 21], [tail, 210, 19]]) for (let i = 0; i < 2; i++) { q.v += ((q.to - q.x) * k - q.v * c) * dt / 2; q.x += q.v * dt / 2; }
+      const busy = [tail, front].some((q) => Math.abs(q.to - q.x) > 0.1 || Math.abs(q.v) > 2);
+      if (!busy) for (const q of [tail, front]) { q.x = q.to; q.v = 0; }
+      jellyPath(); gooRaf = busy ? requestAnimationFrame(gooStep) : 0;
+    };
+    const place = (jump) => {
+      const base = chosen >= 0 ? chosen : Math.max(0, on), mid = (n) => tabs[n].offsetLeft + tabs[n].offsetWidth / 2;
+      if (!tabs[0].offsetWidth) return;
+      jump ||= !boxW || still.matches; boxW = Math.min(tabs[0].offsetWidth, 112);
+      tail.to = mid(base); front.to = over >= 0 ? mid(over) + (over === base ? 0 : pullX) : tail.to;
+      if (jump) { for (const q of [tail, front]) { q.x = q.to; q.v = 0; } jellyPath(); }
+      else if (!gooRaf) { gooLast = performance.now(); gooRaf = requestAnimationFrame(gooStep); }
+    };
+    home = (jump) => { if (chosen === on) chosen = -1; place(jump); };
     tabs.forEach((b, n) => {
-      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") slide(n, true); });
-      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) slide(n, true); });
-      b.addEventListener("blur", () => home());
-      b.addEventListener("click", () => { peek.classList.remove("on"); leanTo = 0; });
+      const reach = (e) => { if (e.pointerType !== "mouse") return; const q = b.getBoundingClientRect(); over = n; pullX = (e.clientX - q.left - q.width / 2) * 0.16; place(); };
+      b.addEventListener("pointerenter", reach); b.addEventListener("pointermove", reach);
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) { over = n; pullX = 0; place(); } });
+      b.addEventListener("blur", () => { over = -1; place(); });
+      // The scroll passes other stops on its way, so the marker waits for the one that was chosen.
+      b.addEventListener("click", () => { chosen = n === on ? -1 : n; clearTimeout(aimT); aimT = setTimeout(() => { chosen = -1; place(); }, 2500); place(); });
     });
-    nav.addEventListener("pointerleave", () => home());
+    nav.addEventListener("pointerleave", () => { over = -1; place(); });
 
-    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; home(); run(); };
+    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; home(true); run(); };
     const size = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) refit(); });
     size.observe(reel);
     return {
