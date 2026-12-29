@@ -28,10 +28,13 @@ function mountTimeline(site) {
   el.className = "top trip2 tl";
   const T = escapeHtml, NS = "http://www.w3.org/2000/svg";
   const INK = [23, 25, 27], PALE = [240, 243, 243], CYAN = [117, 251, 253], WHITE = [255, 255, 255], PINK = "#ec537a";
-  const star = Array.from({ length: 11 }, (_, k) => {
-    const a = (126 + k * 36) * Math.PI / 180, r = k % 2 ? 24 : 50;
+  const starOf = (tip, dip) => Array.from({ length: 11 }, (_, k) => {
+    const a = (126 + k * 36) * Math.PI / 180, r = k % 2 ? dip : tip;
     return [80 + Math.cos(a) * r, 53.5 + Math.sin(a) * r].map((n) => n.toFixed(1)).join(" ");
   });
+  // The cord rounds the corners off, so the pink inside is a little blunter than the star it follows.
+  const star = starOf(50, 24), starFill = starOf(48.2, 25.2);
+
   const bar = (a, b, y) => `L ${a} 94 L ${a} ${y} L ${b} ${y} L ${b} 94 `;
   // Drawings use a 200 by 100 box standing on the axis (y = 94). The arrow rests at x = 178.
   // Years and words come from content/site.json, in the same order.
@@ -51,7 +54,7 @@ function mountTimeline(site) {
         <g transform="translate(.62 2.54) scale(.959 .973)"><rect x="64" y="20" width="98" height="74" rx="5" fill="#fff"/><path d="M64 33h98" stroke="#dfe4e4"/><g fill="#c9cfd0"><circle cx="71" cy="27.500" r="1.500"/><circle cx="76" cy="27.500" r="1.500"/><circle cx="81" cy="27.500" r="1.500"/></g><rect x="70" y="39" width="20" height="6" rx="2" fill="#75fbfd"/><g fill="#dfe4e4"><rect x="70" y="50" width="17" height="2.400" rx="1.200"/><rect x="70" y="57" width="14" height="2.400" rx="1.200"/><rect x="70" y="64" width="18" height="2.400" rx="1.200"/><rect x="70" y="71" width="12" height="2.400" rx="1.200"/></g><rect x="97" y="39" width="26" height="4" rx="2" fill="#17191b"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47V86H97z" fill="#ffdbe4"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47" fill="none" stroke="${PINK}" stroke-width="2.200" stroke-linecap="round"/></g>` },
     { bg: CYAN, fg: INK, cord: WHITE, start: -8,
       ink: `${star.map((s) => `L ${s}`).join(" ")} L 178 94`,
-      fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text class="hot pop" x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
+      fill: `<path fill="${PINK}" d="M${starFill.join("L")}z"/><text class="hot pop" x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
   ];
   const stops = site.timeline.map((words, i) => ({ ...drawings[i], ...words }));
   const N = stops.length, digits = "0123456789".split("").concat("0").map((d) => `<i>${d}</i>`).join("");
@@ -157,8 +160,9 @@ function mountTimeline(site) {
   };
   const yearAt = (p) => { const i = clampN(Math.floor(p), 0, N - 2); return lerp(stops[i].year, stops[i + 1].year, clampN(p - i, 0, 1)); };
 
-  const paint = (left, cord, fg, ax, ay, poly, shown = 1) => {
-    const small = narrow(), out = small ? 8.5 : 12, inn = small ? 5 : 7.5, PX = poly ? poly.x : X, PY = poly ? poly.y : Y, tip = poly ? poly.x.length - 1 : clampN(Math.floor(len), 0, X.length - 1);
+  const paint = (left, cord, fg, ax, ay, poly, shown = 1, slim = 1) => {
+    // Bold on the card, slim on the open timeline.
+    const small = narrow(), out = small ? lerp(8.5, 5, slim) : lerp(12, 6, slim), inn = small ? lerp(5, 3.2, slim) : lerp(7.5, 4, slim), PX = poly ? poly.x : X, PY = poly ? poly.y : Y, tip = poly ? poly.x.length - 1 : clampN(Math.floor(len), 0, X.length - 1);
     if (poly) left = 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineJoin = "round"; ctx.lineCap = "round";
     ctx.globalAlpha = shown;
@@ -184,7 +188,7 @@ function mountTimeline(site) {
 
     ctx.globalAlpha = 1;
     const bent = Math.hypot(pluck.dx, pluck.dy) > 0.15, reach = small ? 50 : 78;
-    const trace = (a, b) => {
+    const trace = (a, b, lap = 0) => {
       ctx.beginPath();
       for (let j = a; j <= b; j++) {
         let x = PX[j], y = PY[j];
@@ -192,22 +196,24 @@ function mountTimeline(site) {
           const d = ((x - pluck.x) ** 2 + (y - pluck.y) ** 2) / reach ** 2;
           if (d < 6) { const w = Math.exp(-d * 1.6) * Math.min(1, (tip - j) / 14); x += pluck.dx * w; y += pluck.dy * w; }
         }
-        if (j === a) ctx.moveTo(x - left, y); else ctx.lineTo(x - left, y);
+        // Pieces of outline overlap by a hair: enough to hide the joint, too little to darken it.
+        if (j === a && lap && a) { const hx = PX[j] - PX[j - 1], hy = PY[j] - PY[j - 1], h = lap / (Math.hypot(hx, hy) || 1); ctx.moveTo(x - hx * h - left, y - hy * h); ctx.lineTo(x - left, y); }
+        else if (j === a) ctx.moveTo(x - left, y); else ctx.lineTo(x - left, y);
       }
       ctx.stroke();
     };
     for (let a = 0; a < tip; a += 50) {
       const b = Math.min(tip, a + 50);
       if (Math.max(PX[a], PX[b]) < left - 300 || Math.min(PX[a], PX[b]) > left + W + 300) continue;
-      ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(Math.max(0, a - 1), Math.min(tip, b + 1));
+      ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(a, b, 0.5);
       ctx.lineCap = "round"; ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(Math.max(0, a - 3), Math.min(tip, b + 1));
     }
     if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 2 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 17 + ping * 26, 0, 7); ctx.stroke(); }
     // The arrowhead.
-    const z = (small ? 0.82 : 1) * (1 + grow * 0.14);
+    const z = (small ? lerp(0.82, 0.66, slim) : lerp(1, 0.73, slim)) * (1 + grow * 0.14);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(z, z); ctx.lineJoin = "round";
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-4.5, 0); ctx.lineTo(-8, 10); ctx.closePath();
-    ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = 9.5; ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 5; ctx.stroke(); ctx.fill();
+    ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = lerp(9.5, 8.25, slim); ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 5; ctx.stroke(); ctx.fill();
     ctx.restore();
   };
   const feel = (dt) => {
@@ -267,7 +273,7 @@ function mountTimeline(site) {
     for (let q = 0; q < M; q++) { const pt = probe.getPointAtLength(total * q / (M - 1)); fold.x.push(pt.x); fold.y.push(pt.y); }
     // The card shows exactly what the panel shows before it starts to grow, so the hand-over is invisible.
     const face = card.firstChild; face.width = face.height = Math.max(1, Math.round(s * dpr));
-    const was = ang; ang = 0; ping = 1; paint(0, css(WHITE), INK, fold.x[M - 1], fold.y[M - 1], { x: fold.x, y: fold.y }, 0); ang = was;
+    const was = ang; ang = 0; ping = 1; paint(0, css(WHITE), INK, fold.x[M - 1], fold.y[M - 1], { x: fold.x, y: fold.y }, 0, 0); ang = was;
     face.getContext("2d").drawImage(canvas, 0, 0, face.width, face.height, 0, 0, face.width, face.height);
     // Both names sit on a baseline; match the small one to the big one.
     const own = bio.querySelector("h1"), text = own.firstChild, cut = text.length - names[1].textContent.length, box = host.getBoundingClientRect(), range = document.createRange();
@@ -286,7 +292,7 @@ function mountTimeline(site) {
     const k = fold.k, e = smooth(k), P = rope(k), t = smooth((k - 0.12) / 0.5), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.7) / 0.3, 0, 1);
     el.style.setProperty("--bg", css(mix(CYAN, fold.bg, t))); el.style.setProperty("--fg", css(fg)); el.style.setProperty("--shown", shown);
     const ax = P.x[M - 1], ay = P.y[M - 1]; ang = lerp(0, fold.ang, e);
-    paint(0, css(mix(WHITE, fold.cord, t)), fg, ax, ay, P, shown); flyAt(ax, ay);
+    paint(0, css(mix(WHITE, fold.cord, t)), fg, ax, ay, P, shown, e); flyAt(ax, ay);
     // The card stretches sideways first and the rest of it catches up.
     const right = lerp(fold.s, W, smooth(k / 0.78)), low = lerp(fold.s, H, smooth((k - 0.06) / 0.86)), round = lerp(26, 18, e) + 26 * Math.sin(Math.PI * k);
     const mid = k > 0 && k < 1;
