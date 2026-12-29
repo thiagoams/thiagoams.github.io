@@ -777,6 +777,36 @@
     const bug = one(".fly"), flip = one(".flip"), mini = one(".mini"), wheels = $$(".year b");
     const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
     const ghost = one(".ghost"), ghostText = one(".ghost span"), hots = $$(".under .hot");
+    // The 3D fly takes over from the drawing once it has loaded; without WebGL the drawing stays. It loads only when the timeline is about to open.
+    let fly3 = null, asked = false, way = 1, eyeing = false, look = () => {};
+    const box3 = document.createElement("div"); box3.className = "fly3"; bug.append(box3);
+    const wakeFly = () => {
+      if (asked) return; asked = true;
+      import(new URL("assets/mosca/mosca.js", document.baseURI)).then(({ criarMosca }) => criarMosca(box3, { cena: "flying", truques: false }))
+        .then((m) => { fly3 = m; bug.classList.add("is-3d"); run(); }).catch((e) => { asked = false; console.error("3D fly:", e); });
+    };
+    {
+      // With the mouse on it, it turns to look at whoever is there. Leaving takes a little more distance than arriving, so it never flickers.
+      let at = null, from = 0, poked = null;
+      look = () => {
+        if (!fly3) return;
+        const b = box3.getBoundingClientRect(), g = eyeing ? 0.5 : 0.4;
+        eyeing = Boolean(at) && !pull && Boolean(fold.to) && Math.hypot((at.x - b.left - b.width / 2) / (b.width * g), (at.y - b.top - b.height / 2) / (b.height * g)) < 1;
+        fly3.encara = eyeing; if (eyeing) reel.style.cursor = "pointer";
+      };
+      el.addEventListener("pointermove", (e) => { at = e.pointerType === "mouse" && !e.buttons && !e.target.closest(".grip-a, button") ? { x: e.clientX, y: e.clientY } : null; look(); });
+      el.addEventListener("pointerleave", () => { at = null; look(); });
+      // The scroller lies on top, so a click on the fly is found by asking the fly.
+      reel.addEventListener("pointerdown", (e) => { from = e.clientX; }, true);
+      reel.addEventListener("click", (e) => {
+        if (!fly3 || Math.abs(e.clientX - from) > 5) return;
+        // The second click of a pair puts it back in shape instead of poking it again. The first one may have moved the piece away, so only the place counts.
+        if (poked && e.timeStamp - poked.t < 420 && Math.hypot(e.clientX - poked.x, e.clientY - poked.y) < 26) { poked = null; fly3.desentorta(); e.stopImmediatePropagation(); return; }
+        const b = fly3.canvas.getBoundingClientRect(), piece = fly3.pecaEm(e.clientX - b.left, e.clientY - b.top, 6);
+        poked = piece ? { t: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+        if (piece) { fly3.cutuca(piece); e.stopImmediatePropagation(); }
+      }, true);
+    }
     const STEP = 5;
     // The mouse over the scene, and the spot on the cord it is pulling.
     let mouse = null, lean = 0, leanTo = 0, bandDir = 0, onArrow = false;
@@ -906,7 +936,7 @@
       }
       return P;
     };
-    const flyAt = (ax, ay) => { const small = narrow(), bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 35 : 48); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)"; };
+    const flyAt = (ax, ay) => { const small = narrow(), bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 6 : 26), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 40 : 60); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)"; };
 
     /* The other closed state: the site's own header. Its portrait is a pile of cards, and the timeline is one more card in it:
        the button deals it to the front, and opening stretches that card into the whole top. */
@@ -1052,9 +1082,9 @@
       if (deck) career.setAttribute("aria-expanded", open); else { toggle.setAttribute("aria-expanded", open); toggle.firstElementChild.textContent = open ? "Close timeline" : "Career timeline"; if (!open) buildShut(); }
       shutState(); run();
     };
-    const shutState = () => { const open = Boolean(fold.to); el.classList.toggle("open", open); shutBox.inert = open; hit.hidden = open; if (deck) { slot.inert = open; el.inert = !open; } for (const n of [reel, handle, one(".line-nav")]) n.inert = !open; };
+    const shutState = () => { if (fold.to) wakeFly(); else look(); const open = Boolean(fold.to); el.classList.toggle("open", open); shutBox.inert = open; hit.hidden = open; if (deck) { slot.inert = open; el.inert = !open; } for (const n of [reel, handle, one(".line-nav")]) n.inert = !open; };
     toggle.addEventListener("click", () => setOpen(!fold.to)); hit.addEventListener("click", () => setOpen(true));
-    for (const n of [toggle, hit]) { n.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !fold.to) { fold.pokeTo = 9; run(); } }); n.addEventListener("pointerleave", () => { fold.pokeTo = 0; run(); }); }
+    for (const n of [toggle, hit]) { n.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !fold.to) { fold.pokeTo = 9; wakeFly(); run(); } }); n.addEventListener("pointerleave", () => { fold.pokeTo = 0; run(); }); }
     el.addEventListener("keydown", (e) => { if (e.key === "Escape" && fold.to) { setOpen(false); (deck ? career : toggle).focus({ preventScroll: true }); } });
     if (deck) {
       const openCard = async () => {
@@ -1068,17 +1098,21 @@
       toggle.addEventListener("click", () => career.focus({ preventScroll: true }));
       career.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return;
         // The contact button may still be folding its address away and dragging this one along; stay under the mouse.
-        career.classList.toggle("reach", bio.querySelector(".contact").classList.contains("is-open") || Boolean(bio.querySelector(".contact").style.width)); onCareer = true; dealTo(true);
+        career.classList.toggle("reach", bio.querySelector(".contact").classList.contains("is-open") || Boolean(bio.querySelector(".contact").style.width)); onCareer = true; wakeFly(); dealTo(true);
       });
       career.addEventListener("pointerleave", () => { onCareer = false; career.classList.remove("reach"); if (!fold.to && !fold.k && !wanted) dealTo(false); });
-      career.addEventListener("focus", () => { if (career.matches(":focus-visible") && !fold.k) { onCareer = true; dealTo(true); } });
+      career.addEventListener("focus", () => { if (career.matches(":focus-visible") && !fold.k) { onCareer = true; wakeFly(); dealTo(true); } });
       career.addEventListener("blur", () => { onCareer = false; if (!fold.to && !fold.k && !wanted) dealTo(false); });
     }
     pegEls.forEach((b, q) => {
       b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { pegs[q].v += clampN(e.movementX * 9, -70, 70) || 40; run(); } });
       b.addEventListener("click", () => { select(pegs[q].page); const y = document.querySelector("#stage").getBoundingClientRect().top + scrollY - 24; scrollTo({ top: y, behavior: still.matches ? "auto" : "smooth" }); });
     });
-    const draw = (dt, now) => fold.k === 1 && fold.to === 1 ? drawOpen(dt, now) : drawShut(dt);
+    const draw = (dt, now) => {
+      const more = fold.k === 1 && fold.to === 1 ? drawOpen(dt, now) : drawShut(dt);
+      // Folded away, the fly sleeps and costs nothing.
+      box3.hidden = !fold.k && !fold.to; return more;
+    };
     const drawOpen = (dt, now) => {
       const alive = feel(dt);
       if (pull) {
@@ -1121,10 +1155,11 @@
       });
 
       // The fly rides on the shaft and lags when the arrow bolts.
-      const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 35 : 48), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
+      const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 6 : 26), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 40 : 60), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
       fx += dx * e; fy += dy * e;
+      if (fly3) { if (Math.abs(speed) > 0.12) fly3.segue(); if (speed > 0.12) way = 1; else if (speed < -0.12) way = -1; else if (Math.abs(speed) < 0.01 && !pull) way = 1; fly3.rumo = way; look(); }
       const settled = len === goal, moving = !settled || pull || alive || ping < 1 || Math.hypot(dx, dy) > 0.4 || Math.abs(turn) > 0.004 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3 || idle;
-      bug.classList.toggle("air", !settled || onArrow); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
+      bug.classList.toggle("air", !settled || onArrow); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${fly3 ? clampN(speed * 9, -16, 16) : clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
       mini.classList.toggle("in", p > 0.55); hint.classList.toggle("off", touched || p > 0.02);
       const stop = Math.round(p);
       if (stop !== on) { on = stop; home(); tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
