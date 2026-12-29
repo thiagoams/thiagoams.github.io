@@ -31,6 +31,8 @@
 .snap { flex: 1; scroll-snap-align: start; scroll-snap-stop: always; }
 .trip2 .fill { opacity: 0; transition: opacity 0.35s; }
 .trip2 .fill.in { opacity: 1; }
+.hole { fill: none; stroke: #17191b; stroke-width: 6px; vector-effect: non-scaling-stroke; }
+.hole.in { stroke: #fff; stroke-width: 4px; }
 .trip2 .fill text { font-family: Inter, sans-serif; }
 .trip2 h1 { position: absolute; left: 26px; bottom: 100px; font-size: min(15cqw, 240px); font-weight: 700; letter-spacing: -0.065em; line-height: 0.8; white-space: nowrap; }
 .trip2 .lead { position: absolute; left: 32px; top: 32px; width: 30%; min-width: 260px; font-size: 18px; line-height: 1.35; font-weight: 500; letter-spacing: -0.015em; }
@@ -149,6 +151,8 @@
   .year span, .year i { height: 25px; }
   .career { display: flex; justify-content: center; width: 100%; min-height: 44px; margin: 16px 0 0; }
   .tl .line-nav { bottom: 64px; left: 12px; right: 12px; }
+  .hole { stroke-width: 5px; }
+  .hole.in { stroke-width: 3.2px; }
   .hint { top: 333px; right: 66px; font-size: 13px; }
   .hung::before { width: 8px; height: 20px; margin-left: -4px; }
   .hung img { margin-top: 5px; }

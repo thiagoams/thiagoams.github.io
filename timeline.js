@@ -36,15 +36,19 @@ function mountTimeline(site) {
   const star = starOf(50, 24), starFill = starOf(48.2, 25.2);
 
   const bar = (a, b, y) => `L ${a} 94 L ${a} ${y} L ${b} ${y} L ${b} 94 `;
+  // A fat, soft 10. Each digit is one loop that leaves the axis and comes back to the same spot.
+  const one10 = "30.3 94 C 38.5 94 42.5 89 42.5 80 L 42.5 25.8 C 42.5 16.5 37 11 28.2 11 C 22.5 11 17 13.5 12.7 16.5 L 2.7 22.9 C -0.5 25 -2 27.5 -2 30.5 C -2 35.5 1.5 38.7 6.5 38.7 C 9 38.7 11 37.8 13 36.7 L 18.1 33.7 L 18.1 80 C 18.1 89 22 94 30.3 94";
+  const zero10 = "85.4 94 C 106 94 119.4 77 119.4 54 L 119.4 51 C 119.4 27 106 10.7 85.4 10.7 C 65 10.7 51.5 27 51.5 51 L 51.5 54 C 51.5 77 65 94 85.4 94";
+  const hole10 = "M85.4 30C91.6 30 94.400 39 94.400 52.600S91.600 75.300 85.400 75.300 76.400 66 76.400 52.600 79.200 30 85.400 30z";
   // Drawings use a 200 by 100 box standing on the axis (y = 94). The arrow rests at x = 178.
   // Years and words come from content/site.json, in the same order.
   const drawings = [
     { bg: PALE, fg: INK, cord: CYAN, start: 40, ink: "L 178 94" },
     { bg: INK, fg: PALE, cord: CYAN, start: -16,
       ink: "C 8 94 -14 8 10 12 C 50 26 110 26 146 12 C 172 6 146 94 178 94", art: [["loko2", 8, 48], ["haha", 53, 38], ["mush", 86, 31], ["loko1", 109, 44]] },
-    { bg: CYAN, fg: INK, cord: WHITE, start: -8,
-      ink: "L 32 94 L 32 6 L 14 24 L 32 6 L 32 94 L 84 94 C 104 94 111 72 111 50 C 111 26 103 6 84 6 C 65 6 57 26 57 50 C 57 72 64 94 84 94 L 178 94",
-      fill: `<path class="hot spin" d="M137 25h10v13h13v10h-13v13h-10v-13h-13v-10h13z" fill="${PINK}" stroke="#17191b" stroke-width="1.700" stroke-linejoin="round"/>` },
+    { bg: CYAN, fg: INK, cord: WHITE, start: -8, ink: `L ${one10} L ${zero10} L 178 94`,
+      fill: `<path fill="#17191b" d="M${one10.replace("L 18.1 33.7 L", "L 16.9 34.4 L 18.1 35.3 L")}z"/><path fill="#17191b" fill-rule="evenodd" d="M${zero10}z${hole10}"/><path class="hole" d="${hole10}"/><path class="hole in" d="${hole10}"/>
+        <path class="hot spin" d="M140 25h4q3.400 0 3.400 3.400v8.200q0 1 1 1h8.200q3.400 0 3.400 3.400v4q0 3.400-3.400 3.400h-8.200q-1 0-1 1v8.200q0 3.400-3.400 3.400h-4q-3.400 0-3.400-3.400v-8.200q0-1-1-1h-8.200q-3.400 0-3.400-3.400v-4q0-3.400 3.400-3.400h8.200q1 0 1-1v-8.200q0-3.400 3.400-3.400z" fill="${PINK}" stroke="#17191b" stroke-width="1.200" stroke-linejoin="round"/>` },
     { bg: PALE, fg: INK, cord: CYAN, start: -8,
       ink: `L 80 94 L 80 42 L 2 42 L 2 94 L 80 94 ${bar(92, 107, 72)}${bar(114, 129, 52)}${bar(136, 151, 24)}L 178 94`,
       fill: `<rect x="2" y="42" width="78" height="52" rx="5" fill="#17191b"/><g class="hot pop"><rect x="10" y="53" width="13" height="10" rx="2" fill="${PINK}"/><path d="M10 58h13M16.500 53v10" stroke="#17191b" stroke-width=".7"/></g><g class="hot pop" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"><path d="M62 53q3 4 0 8M66 51q5 6 0 12M70 49q7 8 0 16"/></g><g fill="#fff">${[10, 25, 40, 55].map((x) => [0, 3, 6, 9].map((d) => `<circle cx="${x + d + 1}" cy="74" r="1"/>`).join("")).join("")}</g><rect x="10" y="82" width="24" height="2.600" rx="1.300" fill="#75fbfd"/><path fill="#17191b" d="M92 72h15v22H92zM114 52h15v42h-15z"/><path fill="${PINK}" d="M136 24h15v70h-15z"/>` },
