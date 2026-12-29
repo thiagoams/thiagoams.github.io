@@ -84,7 +84,7 @@ function mountTimeline(site) {
   const bug = one(".fly"), flip = one(".flip"), mini = one(".mini"), wheels = $$(".year b");
   const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
   const ghost = one(".ghost"), ghostText = one(".ghost span"), hots = $$(".under .hot");
-  // The 3D fly takes over from the drawing once it has loaded; without WebGL the drawing stays. It loads only when the timeline is about to open.
+  // The 3D fly takes over from the drawing once it has loaded; without WebGL the drawing stays. It is made only when the timeline is about to open.
   let fly3 = null, asked = false, way = 1, eyeing = false, look = () => {};
   const box3 = document.createElement("div"); box3.className = "fly3"; bug.append(box3);
   const wakeFly = () => {
@@ -92,6 +92,10 @@ function mountTimeline(site) {
     import(new URL("assets/mosca/mosca.js", document.baseURI)).then(({ criarMosca }) => criarMosca(box3, { cena: "flying", truques: false }))
       .then((m) => { fly3 = m; bug.classList.add("is-3d"); run(); }).catch((e) => { asked = false; console.error("3D fly:", e); });
   };
+  // Its files come in once the page is idle, so that it is ready to fly in with the arrow.
+  if (!navigator.connection?.saveData) addEventListener("load", () => (self.requestIdleCallback || setTimeout)(() => {
+    for (const f of ["mosca.js", "mosca.bin"]) { const url = new URL(`assets/mosca/${f}`, document.baseURI); (f.endsWith(".js") ? import(url) : fetch(url).then((r) => r.arrayBuffer())).catch(() => {}); }
+  }));
   {
     // With the mouse on it, it turns to look at whoever is there. Leaving takes a little more distance than arriving, so it never flickers.
     let at = null, from = 0, poked = null;
@@ -246,7 +250,13 @@ function mountTimeline(site) {
     }
     return P;
   };
-  const flyAt = (ax, ay) => { const small = narrow(), bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 6 : 26), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 40 : 60); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)"; };
+  // `late` is how far behind the arrow it still is: 1 as they come in from the left, 0 once they are there.
+  const flyAt = (ax, ay, late = 0) => {
+    const small = narrow(), bw = bug.offsetWidth, bh = bug.offsetHeight, x = ax - (small ? 6 : 26) - (small ? 40 : 90) * late ** 2;
+    fx = Math.min(late ? x : Math.max(x, bw / 2), W - bw / 2 - 4); fy = ay - (small ? 40 : 60);
+    if (late) fly3?.segue();
+    bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${18 * late}deg)`; flip.style.transform = "scaleX(-1)";
+  };
 
   /* The closed state is the site's header. Its portrait is a pile of cards, and the timeline is one more card in it:
      the button deals it to the front, and opening stretches that card into the whole top. */
@@ -290,13 +300,25 @@ function mountTimeline(site) {
     });
     fold.split = small;
   };
+  /* Opening, the loop is yanked out to the left, and the arrow bolts back in from there with the fly behind it.
+     The panel takes the first PANEL of that time; the arrow waits until there is room to see it.
+     It all follows k, so closing half way simply plays it backwards. */
+  const PANEL = 0.69, IN = 0.48, OUT = 0.24;
+  const dash = (k) => {
+    if (k < IN) { const d = (fold.s + 80) * Math.min(1, k / OUT) ** 2; return { x: fold.x.map((v) => v - d), y: fold.y, late: 1 }; }
+    // It runs a little past its place and settles back.
+    const late = 1 - (k - IN) / (1 - IN), tip = lerp(-70, restX, 1 - 1.8 * late ** 3 + 0.8 * late ** 2);
+    return { x: Array.from({ length: M }, (_, q) => lerp(-140, tip, q / (M - 1))), y: Array(M).fill(ground), late };
+  };
   const deckDraw = (dt) => {
     const dir = Math.sign(fold.to - fold.k);
-    fold.k = dt ? clampN(fold.k + dir * dt / 0.9, 0, 1) : fold.to;
-    const k = fold.k, e = smooth(k), P = rope(k), t = smooth((k - 0.12) / 0.5), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.7) / 0.3, 0, 1);
+    fold.k = dt ? clampN(fold.k + dir * dt / (fold.dash ? 0.9 / PANEL : 0.9), 0, 1) : fold.to;
+    const k = fold.dash ? Math.min(1, fold.k / PANEL) : fold.k, e = smooth(k), P = fold.dash ? dash(fold.k) : rope(k), t = smooth((k - 0.12) / 0.5), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.7) / 0.3, 0, 1);
     el.style.setProperty("--bg", css(mix(CYAN, fold.bg, t))); el.style.setProperty("--fg", css(fg)); el.style.setProperty("--shown", shown);
     const ax = P.x[M - 1], ay = P.y[M - 1]; ang = lerp(0, fold.ang, e);
-    paint(0, css(mix(WHITE, fold.cord, t)), fg, ax, ay, P, shown, e); flyAt(ax, ay);
+    paint(0, css(mix(WHITE, fold.cord, t)), fg, ax, ay, P, shown, e); flyAt(ax, ay, fold.dash ? P.late : 0);
+    const flying = fold.dash && fold.k >= IN && fold.k < 1; bug.style.opacity = flying ? 1 : ""; hint.style.opacity = flying ? 0 : "";
+    if (flying) pill.style.transform = `translate(${ax}px, ${ground + (narrow() ? 26 : 30)}px)`;
     // The card stretches sideways first and the rest of it catches up.
     const right = lerp(fold.s, W, smooth(k / 0.78)), low = lerp(fold.s, H, smooth((k - 0.06) / 0.86)), round = lerp(26, 18, e) + 26 * Math.sin(Math.PI * k);
     const mid = k > 0 && k < 1;
@@ -310,7 +332,8 @@ function mountTimeline(site) {
       title.style.letterSpacing = `${lerp(-0.03, -0.065, e)}em`;
       fold.names.forEach((a, q) => { const two = fold.split, grow = two ? smooth((k - 0.3) / 0.7) : e, wx = two ? smooth((k - (q ? 0.1 : 0)) / 0.6) : e, wy = q && two ? smooth(k / 0.55) : e; title.children[q].style.transform = `translate(${lerp(a.x, a.X, wx)}px, ${lerp(a.y, a.Y, wy)}px) scale(${lerp(a.s, 1, grow)})`; });
     }
-    if (k !== fold.to) return true;
+    if (fold.k !== fold.to) return true;
+    if (fold.dash) { if (k === 1) ping = 0; fold.dash = false; }
     if (k === 1) { el.style.setProperty("--shown", 1); pageScroll?.refresh(); last = performance.now(); return drawOpen(dt, last); }
     if (!fold.hello) { fold.hello = true; atHello(); drawOpen(0, 0); return deckDraw(0); }
     pageScroll?.refresh();
@@ -322,7 +345,7 @@ function mountTimeline(site) {
     if (open === Boolean(fold.to)) return;
     if (open && fold.k === 0) {
       atHello(); drawOpen(0, 0); hint.classList.remove("off"); touched = false;
-      Object.assign(fold, { hello: true, bg: PALE, fg: INK, cord: CYAN, ang: 0, ox: Array.from({ length: M }, (_, q) => lerp(-30, restX, q / (M - 1))), oy: Array(M).fill(ground) });
+      Object.assign(fold, { dash: true, hello: true, bg: PALE, fg: INK, cord: CYAN, ang: 0 });
     } else if (!open && fold.k === 1) {
       // Fold from wherever it is: whatever the cord is drawing unravels back into the card.
       clearTimeout(idleT); const left = reel.scrollLeft, p = clampN(left / W, 0, N - 1), n = Math.round(p), tip = clampN(Math.floor(len), 1, X.length - 1); let a = tip - 1; while (a > 0 && X[a] > left - 24) a--;
@@ -340,7 +363,7 @@ function mountTimeline(site) {
   {
     const openCard = async () => {
       if (fold.to || wanted) return;
-      wanted = true; dealTo(true, 1.7);
+      wanted = true; wakeFly(); dealTo(true, 1.7);
       if (deal.playState === "running") await deal.finished.catch(() => {});
       if (!wanted) return;
       wanted = false; setOpen(true); toggle.focus({ preventScroll: true });
