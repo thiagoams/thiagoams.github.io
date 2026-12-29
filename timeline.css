@@ -35,7 +35,7 @@
 .hole.in { stroke: #fff; stroke-width: 4px; }
 .trip2 .fill text { font-family: Inter, sans-serif; }
 .trip2 h1 { position: absolute; left: 26px; bottom: 100px; font-size: min(15cqw, 240px); font-weight: 700; letter-spacing: -0.065em; line-height: 0.8; white-space: nowrap; }
-.trip2 .lead { position: absolute; left: 32px; top: 32px; width: 30%; min-width: 260px; font-size: 18px; line-height: 1.35; font-weight: 500; letter-spacing: -0.015em; }
+.trip2 .lead { position: absolute; font-size: 18px; line-height: 1.35; font-weight: 500; letter-spacing: -0.015em; }
 .copy2 { position: absolute; left: 32px; bottom: 92px; width: 27%; }
 .copy2 h2 { margin: 0; font-size: clamp(32px, 3.3vw, 46px); line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; text-wrap: balance; }
 .copy2 p { margin-top: 14px; font-size: 16px; line-height: 1.4; max-width: 30ch; text-wrap: pretty; }
@@ -43,7 +43,7 @@
 .hung.in { scale: 1; }
 .hung img { display: block; width: 100%; height: auto; border-radius: 4px; margin-top: 7px; }
 .hung::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -7px; width: 11px; height: 28px; margin-left: -6px; border-radius: 3px; background: #ec537a; border: 2px solid #17191b; }
-.trip2 > .contact { position: absolute; right: 20px; top: 20px; z-index: 8; background: #fff; color: #17191b; border-color: transparent; box-shadow: 0 1px 2px rgb(23 25 27 / 18%); }
+.trip2 > .contact { position: absolute; right: 20px; top: 20px; z-index: 8; background: #fff; color: #17191b; border-color: rgb(23 25 27 / 15%); box-shadow: none; }
 .trip2 > .contact.is-copied { background: #71fb00; }
 .trip2 .mini { top: 31px; font-weight: 600; }
 .line-nav { position: absolute; left: 32px; right: 32px; bottom: 12px; z-index: 8; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -61,7 +61,12 @@
 .tl [inert] { pointer-events: none; }
 .tl:not(.open) .grip-a, .tl:not(.open) .line-nav { visibility: hidden; }
 .tl .copy2 { top: 92px; bottom: auto; width: 32%; }
-.tl h1 { bottom: auto; font-size: min(13cqw, 208px); top: calc(100% - 142px - 58px - min(10.8cqw, 173px)); }
+/* The name leads, with two short texts under it. The second one starts where "A.M.S." does. */
+.tl .view { --name: min(13cqw, 208px); }
+.tl h1 { bottom: auto; font-size: var(--name); top: 86px; }
+.tl .lead { left: 26px; top: calc(86px + var(--name) * 0.8 + 41px); display: grid; grid-template-columns: calc(var(--name) * 3.165) 362px; }
+.tl .lead p { max-width: 362px; margin: 0; }
+.tl .lead p:first-child { padding-right: 24px; max-width: 386px; }
 .grip-a { position: absolute; left: 0; top: 0; z-index: 9; width: 56px; height: 56px; border-radius: 50%; cursor: grab; touch-action: none; }
 .grip-a:active { cursor: grabbing; }
 .grip-a:focus-visible { outline: 3px solid var(--fg); outline-offset: 0; }
@@ -100,15 +105,15 @@
 .deck .avatar-card.is-photo { background-size: 115.4%; background-position: 0 50%; }
 .deck .avatar-card:nth-child(5) { background: #0c7a2c url("assets/timeline/haha.webp") 50% 22% / 110%; }
 .career {
-  position: relative; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; vertical-align: top; padding: 8px 11px 8px 14px; cursor: pointer;
-  border: 1px solid rgb(65 65 65 / 30%); border-radius: 999px; background: #f3f4f5; font: inherit; font-weight: 600; color: var(--ink);
-  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #c3c7c9; transition: background-color 0.3s;
+  position: relative; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; vertical-align: top; padding: 7px 10px 7px 13px; cursor: pointer;
+  border: 2px solid var(--cyan); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; color: var(--ink);
+  transition: background-color 0.3s;
 }
-.career svg { width: 14px; height: 14px; transition: translate 0.35s cubic-bezier(0.3, 1.7, 0.4, 1); }
+.career svg { width: 14px; height: 14px; color: #999; transition: translate 0.35s cubic-bezier(0.3, 1.7, 0.4, 1); }
 .career.reach::after { content: ""; position: absolute; inset: -4px -96px -4px -8px; }
-.career:hover { background: #e9ebec; }
+.career:hover { background: #e6feff; }
 .career:hover svg { translate: 0 2px; }
-.career:active { box-shadow: inset 1px 1px 0 #c3c7c9, inset -1px -1px 0 #fff; }
+.career:active { background: #c9fdfe; }
 .career:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 
 /* Timeline hover */
@@ -138,13 +143,14 @@
   .trip2 { height: 590px; }
   .tl { --open: 668px; }
   .trip2 h1 { left: 18px; bottom: 84px; font-size: min(28cqw, 150px); line-height: 0.86; white-space: normal; }
-  .trip2 .lead { left: 20px; top: 78px; width: auto; right: 20px; font-size: 17px; }
   .copy2 { left: 20px; right: 20px; width: auto; bottom: 82px; }
   .copy2 h2 { font-size: 32px; }
   .copy2 p { margin-top: 10px; max-width: 36ch; }
   .trip2 .fly { width: 88px; height: 64px; }
   .tl h1 { top: 100px; bottom: auto; font-size: min(25cqw, 140px); }
-  .tl .lead { top: 384px; }
+  .tl .lead { display: block; left: 20px; right: 20px; top: 380px; font-size: 17px; }
+  .tl .lead p, .tl .lead p:first-child { max-width: 40ch; padding: 0; }
+  .tl .lead p + p { margin-top: 10px; }
   .tl .copy2 { top: 380px; width: auto; }
   .tl .copy2 h2 { font-size: 30px; }
   .year { margin-left: -25px; width: 50px; height: 25px; font-size: 14px; line-height: 25px; }
@@ -164,6 +170,7 @@
   .tl .line-nav { left: 6px; right: 6px; }
   .line-nav button { font-size: 11.5px; }
   .mini { left: 16px; font-size: 14px; }
+  .tl .lead { font-size: 15px; }
 }
 @media (min-width: 540px) and (max-width: 800px) {
   .trip2 h1 { font-size: 15.4cqw; white-space: nowrap; bottom: 104px; }

@@ -68,7 +68,7 @@ function mountTimeline(site) {
       <canvas aria-hidden="true"></canvas>
       ${stops.map((s, i) => `<section class="lay words">
         ${(s.art || []).map(([n]) => `<span class="hung"><img src="assets/timeline/${n}.webp" alt=""></span>`).join("")}
-        ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p></div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name).replace(/^(\S+) (.+)$/, "<span>$1</span> <span>$2</span>")}</h1>`}</section>`).join("")}
+        ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p></div>` : `<div class="lead"><p>${T(site.tagline)}</p>${site.intro ? `<p>${T(site.intro)}</p>` : ""}</div><h1>${T(site.name).replace(/^(\S+) (.+)$/, "<span>$1</span> <span>$2</span>")}</h1>`}</section>`).join("")}
       <div class="fly air" aria-hidden="true"><span class="flip"><img src="assets/timeline/fly-body.webp" alt=""><img src="assets/timeline/fly-wings.webp" class="wings" alt=""><img src="assets/timeline/fly-hat.webp" class="hat" alt=""></span></div>
       <div class="year" aria-hidden="true">${`<span><b>${digits}</b></span>`.repeat(4)}</div><span class="hint" aria-hidden="true">Drag the arrow</span>
       <div class="ghost" aria-hidden="true"><svg viewBox="-16 -16 36 32" width="36" height="32"><path d="M14 0-8-10-4.500 0-8 10z" stroke-width="3.500" stroke-linejoin="round"/></svg><span></span></div>
@@ -200,7 +200,7 @@ function mountTimeline(site) {
           const d = ((x - pluck.x) ** 2 + (y - pluck.y) ** 2) / reach ** 2;
           if (d < 6) { const w = Math.exp(-d * 1.6) * Math.min(1, (tip - j) / 14); x += pluck.dx * w; y += pluck.dy * w; }
         }
-        // Pieces of outline overlap by a hair: enough to hide the joint, too little to darken it.
+        // The pieces overlap by a hair: enough to hide the joint, too little to darken it.
         if (j === a && lap && a) { const hx = PX[j] - PX[j - 1], hy = PY[j] - PY[j - 1], h = lap / (Math.hypot(hx, hy) || 1); ctx.moveTo(x - hx * h - left, y - hy * h); ctx.lineTo(x - left, y); }
         else if (j === a) ctx.moveTo(x - left, y); else ctx.lineTo(x - left, y);
       }
@@ -210,7 +210,7 @@ function mountTimeline(site) {
       const b = Math.min(tip, a + 50);
       if (Math.max(PX[a], PX[b]) < left - 300 || Math.min(PX[a], PX[b]) > left + W + 300) continue;
       ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(a, b, 0.5);
-      ctx.lineCap = "round"; ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(Math.max(0, a - 3), Math.min(tip, b + 1));
+      ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(a, b, 1.6);
     }
     if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 2 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 17 + ping * 26, 0, 7); ctx.stroke(); }
     // The arrowhead.

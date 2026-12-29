@@ -1,6 +1,6 @@
 # Portifa
 
-Portfolio site. The top of the page (name, line, button, and career timeline) lives in `content/site.json`. The contact button uses the `email` field.
+Portfolio site. The top of the page (name, line, button, and career timeline) lives in `content/site.json`. The contact button uses the `email` field. `intro` is the second text under the big name when the timeline is open.
 
 Each stop of the timeline has a `tab`, a `year`, a `title` and a `text`. Years marked `"sample": true` are placeholders: put the real year and delete that line. The six drawings belong to the six stops in order, in `timeline.js`.
 
