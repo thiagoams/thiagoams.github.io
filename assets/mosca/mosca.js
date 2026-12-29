@@ -80,7 +80,13 @@ export class Mosca {
     this.#seen = true; const eye = new IntersectionObserver(([e]) => { this.#seen = e.isIntersecting; this.#last = null; }); eye.observe(el); this.#off.push(() => eye.disconnect());
     const tick = now => { this.#raf = requestAnimationFrame(tick); if (this.#seen) this.#tick(now / 1000); }; this.#raf = requestAnimationFrame(tick);
   }
-  #seen = true;
+  #seen = true; #face = 0; #faceTo = 0; #glance = 0; #glanceAt = 2; #facing = false;
+  /// Which way it flies: 1 to the right, -1 to the left.
+  set rumo(way) { this.#faceTo = way < 0 ? 1 : 0; }
+  /// Faces the visitor for as long as it is true.
+  set encara(on) { if (on === this.#facing) return; this.#facing = on; this.#glance = 0; this.#glanceAt = this.#clock + rand(2, 6); }
+  /// Eyes on the road: no looking at the visitor for a while.
+  segue() { this.#glance = 0; this.#glanceAt = this.#clock + rand(1.2, 3); }
   #on(target, kind, f, o) { target.addEventListener(kind, f, o); this.#off.push(() => target.removeEventListener(kind, f, o)); }
   get cena() { return this.#cena; }
   set cena(id) { if (!clips[id]) throw new Error(`No motion called ${id}`); if (id === this.#cena) return; this.#cena = id; this.#trick = null; this.#toTrick = Math.max(this.#toTrick, 1); this.#cut(); }
@@ -174,6 +180,10 @@ export class Mosca {
   get #lively() { const c = this.#clock; return this.#turning || !!this.#pull || !!this.#touch || Math.abs(this.#spin) > .02 || this.#back || this.#twist.isMoving || c - (this.#poke?.since ?? -100) < POKE || c - this.#dizzyAt < DIZZY || c - (this.#before?.since ?? -100) < CHANGE; }
   #tick(now) {
     const step = clamp(now - (this.#last ?? now), 0, .1); this.#last = now; this.#clock += step; const c = this.#clock; if (!this.w) return;
+    // Now and then it turns to face the visitor, stays a moment and goes back to looking ahead.
+    if (!this.calma && !this.#facing && c > this.#glanceAt) { this.#glance = this.#glance ? 0 : rand(.24, .32); this.#glanceAt = c + (this.#glance ? rand(1.1, 2.2) : rand(2, 6)); }
+    const face = this.#facing ? .5 : this.#faceTo || this.#glance;
+    if (Math.abs(face - this.#face) > .002) { this.#face += (face - this.#face) * (this.calma ? 1 : 1 - Math.exp(-step * (this.#facing || this.#faceTo ? 9 : 6))); this.#stale = true; }
     if (!this.#turning) {
       this.#turn += this.#spin * step; this.#whirl += Math.abs(this.#spin) * step; this.#spin *= Math.exp(-step * 1.5);
       if (Math.abs(this.#spin) < .5) { this.#spin *= Math.exp(-step * 8); if (this.#whirl > 4 * Math.PI && c - this.#letGoAt < 8) this.#dizzyAt = c; this.#whirl = 0; }
@@ -196,7 +206,7 @@ export class Mosca {
     const c = this.#clock, id = this.#trick?.id ?? this.#cena, clip = clips[id]; let frame = this.calma ? clip.foto * 36 : (c - (this.#trick?.since ?? 0)) * 12; if (!this.#lively) frame = Math.floor(frame);
     let p = poseOf(id, frame / 36 % 1, Math.floor(frame)); if (this.#cena === 'sleeping' && (c < this.#awake || this.#pull)) p.lid = 0;
     if (this.#before) { const k = (c - this.#before.since) / CHANGE; if (k < 1) p = between(this.#before.pose, p, ease(k)); else this.#before = null; }
-    this.#shown = p; p = copyPose(p); const f = copyShape(this.shape); this.#twist.apply(f); this.#whirlAround(p); if (this.#poke) this.#act(p); if (this.#pull) this.#stretch(p, f); return [p, f, clip];
+    this.#shown = p; p = copyPose(p); p.shadow = .001; const f = copyShape(this.shape); this.#twist.apply(f); this.#whirlAround(p); if (this.#poke) this.#act(p); if (this.#pull) this.#stretch(p, f); return [p, f, clip];
   }
   #whirlAround(p) {
     const fast = Math.min(1, Math.abs(this.#spin) / 13); if (fast > .02) { p.left.at = add(p.left.at, mul([.55, .75, 0], fast)); p.right.at = add(p.right.at, mul([-.55, .75, 0], fast)); p.small = add(p.small, mul([-.35, .3, 0], fast)); p.wingUp += (1 - p.wingUp) * fast; p.jaw += .35 * fast; }
@@ -257,7 +267,7 @@ export class Mosca {
   #draw() {
     const [p, f, clip] = this.#figure(), c = this.#clock, k = (c - (this.#before?.since ?? -100)) / CHANGE, to = [-Math.abs(clip.cam[0]), clip.cam[1]]; // always looking to the right, as in the app
     if (k < 1) { let dx = to[0] - this.#beforeView[0]; dx -= Math.round(dx / (2 * Math.PI)) * 2 * Math.PI; this.#view = [this.#beforeView[0] + dx * ease(k), lerp(this.#beforeView[1], to[1], ease(k))]; } else this.#view = to;
-    const view = [this.#view[0] - this.#turn, clamp(this.#view[1] + this.#tilt, -.35, 1.2)], eye = this.#cam = this.#look(view), feet = eye.on([0, 0, 0]), m = build(p, f); this.#room(m, eye, feet);
+    const view = [this.#view[0] - this.#turn + this.#face * 2 * Math.abs(clip.cam[0]), clamp(this.#view[1] + this.#tilt, -.35, 1.2)], eye = this.#cam = this.#look(view), feet = eye.on([0, 0, 0]), m = build(p, f); this.#room(m, eye, feet);
     const pts = this.ppu * this.#zoom, unit = pts * this.dpr * SOBRA, u = this.u, set = (n, v) => u[n].value.set(...v), t = this.rt.g; set('uRo', eye.ro); set('uDir', eye.right); set('uCima', eye.up); set('uOlho', eye.c); set('uTam', [t.width, t.height, unit]);
     set('uLado', [feet[0] + (this.w / 2 - this.ground[0]) / pts - this.#aside[0] / this.#zoom, feet[1] - (this.h / 2 - this.ground[1]) / pts - this.#aside[1] / this.#zoom]);
     const L = nz(add(add(mul(eye.right, .18), mul(eye.up, .80)), mul(eye.c, .57))), lx = nz(cross([0, 1, .01], L)); set('uLuz', L); set('uLx', lx); set('uLy', cross(L, lx)); set('uChao', m.shadow); set('uPalpebra', [m.lid, m.lidTilt]); u.uBrasa.value = m.glow; u.uBone.value = m.cap[3]; u.uPx.value = 1 / clip.ppu; u.uSemente.value = this.calma ? 0 : Math.floor(c * 12) % 4;

@@ -300,22 +300,6 @@ function shell(site) {
           <button class="contact" type="button" data-email="${escapeHtml(site.email)}" data-tip="Copy ${escapeHtml(site.email)}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${escapeHtml(site.email)}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>
         </div>
       </div>
-      <div class="stats">
-        ${site.points.map((point, index) => {
-          const floats = index === 0;
-          const tip = floats ? "" : ` data-tip="${escapeHtml(point.tooltip || point.caption || "")}"`;
-          const guide = floats
-            ? `<span class="tap-guide" aria-hidden="true"><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-wave"></span><span class="tap-hand-wrap">${ICONS.tap}</span><span class="tap-label">TAP!</span></span>`
-            : "";
-          return `
-          <button class="stat" type="button"${tip}${floats ? ' data-float="true"' : ""}>
-            <span class="stat-label">${escapeHtml(point.label)}</span>
-            <span class="stat-value">${statValue(point)}</span>
-            <span class="stat-caption">${statCaption(point)}</span>
-            ${guide}
-          </button>`;
-        }).join("")}
-      </div>
     </header>
     <div class="workspace">
       <button class="icon-button" type="button" id="sidebar-show" aria-label="Menu">${ICONS.sidebar}<span class="menu-label">Menu</span></button>
@@ -344,7 +328,7 @@ function shell(site) {
   bindContact();
   pageScroll = mountPageScroll();
   bindTips();
-  bindFloatWindow();
+  mountTimeline(site);
   $("#collapse-folders").addEventListener("click", () => {
     if (anyFolderOpen()) openIds.clear();
     else walk(data.tree, (node) => { if (node.children?.length) openIds.add(node.id); });

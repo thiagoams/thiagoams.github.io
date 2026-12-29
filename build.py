@@ -192,7 +192,7 @@ def main():
         encoding="utf-8",
     )
 
-    for name in ("index.html", "styles.css", "app.js"):
+    for name in ("index.html", "styles.css", "app.js", "timeline.css", "timeline.js"):
         shutil.copy2(ROOT / name, SITE / name)
     shutil.copytree(CONTENT, SITE / "content")
     if (ROOT / "assets").exists():
@@ -202,6 +202,9 @@ def main():
         dest = SITE / thumb_path.relative_to(ROOT)
         make_thumb(source, dest)
 
+    samples = [str(stop["year"]) for stop in site.get("timeline", []) if stop.get("sample")]
+    if samples:
+        print(f"note: sample years still in content/site.json: {', '.join(samples)}")
     print(f"built {SITE}")
 
 

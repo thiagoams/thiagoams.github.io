@@ -46,5 +46,46 @@
       "caption": "Label",
       "tooltip": "Label"
     }
+  ],
+  "timeline": [
+    {
+      "tab": "Hello",
+      "year": 2012,
+      "sample": true
+    },
+    {
+      "tab": "Draw",
+      "year": 2013,
+      "title": "I guess you need to start somehow",
+      "text": "Flies in caps, comics, mushrooms with attitude.",
+      "sample": true
+    },
+    {
+      "tab": "UX",
+      "year": 2016,
+      "title": "years of UX design",
+      "text": "People-centred, from first sketch to shipped screen.",
+      "sample": true
+    },
+    {
+      "tab": "Fintech",
+      "year": 2019,
+      "title": "Mostly fintech, plus two more",
+      "text": "Cards, accounts, charts that have to make sense.",
+      "sample": true
+    },
+    {
+      "tab": "Proto",
+      "year": 2023,
+      "title": "Native apps and enterprise software",
+      "text": "No. 1 at prototyping and problem solving.",
+      "sample": true
+    },
+    {
+      "tab": "Now",
+      "year": 2026,
+      "title": "Three reviews, and still drawing",
+      "text": "Selection 2026 is right below."
+    }
   ]
 }
