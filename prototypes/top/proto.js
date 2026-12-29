@@ -1,10 +1,10 @@
-// Prototype only. Lets the real page boot, then swaps its header for one of six versions.
+// Prototype only. Lets the real page boot, then swaps its header for one of several versions.
 {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const narrow = () => innerWidth <= 800;
-  const store = { get: () => { try { return localStorage.topo4; } catch { return null; } }, set: (v) => { try { localStorage.topo4 = v; } catch {} } };
+  const store = { get: () => { try { return localStorage.topo5; } catch { return null; } }, set: (v) => { try { localStorage.topo5 = v; } catch {} } };
 
   const contactHtml = (email) => `<button class="contact" type="button" data-email="${email}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${email}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>`;
 
@@ -740,6 +740,17 @@
         ink: `${star.map((s) => `L ${s}`).join(" ")} L 178 94`,
         fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text class="hot pop" x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
     ];
+    // What hangs on the line while the top is closed. Each piece opens its page below.
+    const PAINTING = "artwork/img20260408_12033769", FLY = "artwork/IMG_1285", TEXT = "writing/i-guess-you-need-to-start-somehow";
+    const pic = (n) => `<img src="art/${n}.webp" alt="">`;
+    const pegs = [
+      { page: PAINTING, name: "Artwork: painted fly", html: pic("loko2"), w: 146, h: 104, tilt: -2.5 },
+      { page: FLY, name: "Comic: It's not easy being a fly", kind: "strip", html: pic("comic1"), w: 142, h: 130, tilt: 2 },
+      { page: PAINTING, name: "Artwork: laughing fly", html: pic("haha"), w: 112, h: 157, tilt: -1.5 },
+      { page: TEXT, name: `Writing: ${findNode(TEXT)?.title}`, kind: "sheet", html: `<b>${T(findNode(TEXT)?.title || "")}</b><i></i><i></i><i></i>`, w: 112, h: 142, tilt: 2 },
+      { page: FLY, name: "Comic: It's not easy being a fly, second panel", kind: "strip", html: pic("comic2"), w: 134, h: 130, tilt: -2 },
+      { page: PAINTING, name: "Artwork: painted fly, shouting", html: pic("loko1"), w: 140, h: 100, tilt: 2 },
+    ];
     const N = stops.length, digits = "0123456789".split("").concat("0").map((d) => `<i>${d}</i>`).join("");
     el.innerHTML = `
       <div class="view">
@@ -747,15 +758,19 @@
         <canvas aria-hidden="true"></canvas>
         ${stops.map((s, i) => `<section class="lay words">
           ${(s.art || []).map(([n]) => `<span class="hung"><img src="art/${n}.webp" alt=""></span>`).join("")}
-          ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>${s.todo ? `<p class="todo2">${T(s.todo)}</p>` : ""}</div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name)}</h1>`}</section>`).join("")}
+          ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>${s.todo ? `<p class="todo2">${T(s.todo)}</p>` : ""}</div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name).replace(/^(\S+) (.+)$/, "<span>$1</span> <span>$2</span>")}</h1>`}</section>`).join("")}
         <div class="fly air" aria-hidden="true"><span class="flip"><img src="art/fly-body.webp" alt=""><img src="art/fly-wings.webp" class="wings" alt=""><img src="art/fly-hat.webp" class="hat" alt=""></span></div>
         <div class="year" aria-hidden="true">${`<span><b>${digits}</b></span>`.repeat(4)}</div><span class="hint" aria-hidden="true">Drag the arrow</span>
-        <div class="ghost" aria-hidden="true"><svg viewBox="-20 -30 56 60" width="42" height="45"><path d="M30 0-14-25-6 0-14 25z" stroke-width="5" stroke-linejoin="round"/></svg><span></span></div>
+        <div class="ghost" aria-hidden="true"><svg viewBox="-16 -16 36 32" width="36" height="32"><path d="M14 0-8-10-4.500 0-8 10z" stroke-width="3.500" stroke-linejoin="round"/></svg><span></span></div>
       </div>
+      <div class="line-hit" aria-hidden="true"></div>
+      <div class="shut"><p>Designer who draws flies in caps.</p>
+        ${pegs.map((g) => `<button type="button" class="peg ${g.kind || ""}" aria-label="${T(g.name)}"><span>${g.html}</span></button>`).join("")}</div>
       <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
       <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
       <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
-      <nav class="line-nav" aria-label="Timeline stops"><svg class="goo" aria-hidden="true"><path/></svg>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
+      <nav class="line-nav" aria-label="Timeline stops"><svg class="goo" aria-hidden="true"><path/></svg>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>
+      <button type="button" class="fold" aria-expanded="false"><span>Career timeline</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.500 6 8 10.500 12.500 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     wireContact(el);
     const $$ = (q) => [...el.querySelectorAll(q)], one = (q) => el.querySelector(q);
     const reel = one(".reel"), canvas = one("canvas"), ctx = canvas.getContext("2d"), handle = one(".grip-a"), pill = one(".year"), hint = one(".hint");
@@ -812,14 +827,16 @@
     };
     const yearAt = (p) => { const i = clampN(Math.floor(p), 0, N - 2); return lerp(stops[i].year, stops[i + 1].year, clampN(p - i, 0, 1)); };
 
-    const paint = (left, cord, fg, ax, ay) => {
-      const small = narrow(), out = small ? 10 : 16, inn = small ? 6 : 10, tip = clampN(Math.floor(len), 0, X.length - 1);
+    const paint = (left, cord, fg, ax, ay, poly, shown = 1) => {
+      const small = narrow(), out = small ? 8.5 : 12, inn = small ? 5 : 7.5, PX = poly ? poly.x : X, PY = poly ? poly.y : Y, tip = poly ? poly.x.length - 1 : clampN(Math.floor(len), 0, X.length - 1);
+      if (poly) left = 0;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.globalAlpha = shown;
       // The axis ahead, waiting.
       ctx.strokeStyle = css(fg, 0.3); ctx.lineWidth = 2; ctx.setLineDash([2, 7]); ctx.beginPath(); ctx.moveTo(-left % 9, ground); ctx.lineTo(W, ground); ctx.stroke(); ctx.setLineDash([]);
       // Ruler: a tick a quarter, a label a year. Ticks stand up as the arrow passes.
       ctx.font = `600 ${small ? 12 : 13}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      const y0 = ground + (small ? 13 : 18);
+      const y0 = ground + (small ? 12 : 15);
       for (let i = Math.max(0, Math.floor((left - restX) / W)); i < N - 1 && i * W + restX < left + W + 40; i++) {
         const span = stops[i + 1].year - stops[i].year, per = span === 1 ? 12 : span === 2 ? 8 : 4, count = span * per;
         for (let q = i ? 1 : 0; q <= count; q++) {
@@ -827,19 +844,20 @@
           const major = q % per === 0, d = (sx - ax) / 60, m = mouse && bandDir ? (sx - mouse.x) / 46 : 9, lift = Math.max(Math.exp(-d * d), 1.5 * Math.exp(-m * m));
           ctx.strokeStyle = css(fg, major ? 0.95 : Math.min(1, 0.38 + lift * 0.5)); ctx.lineWidth = major ? 2.5 : 1.5;
           ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + (major ? 13 : 7) + lift * 9); ctx.stroke();
-          if (major && Math.abs(sx - ax) > 62) { ctx.fillStyle = css(fg, 0.75); ctx.fillText(stops[i].year + q / per, sx, y0 + 20 + (m < 3 && m > -3 ? 9 * Math.exp(-m * m) : 0)); }
+          if (major && Math.abs(sx - ax) > 50) { ctx.fillStyle = css(fg, 0.75); ctx.fillText(stops[i].year + q / per, sx, y0 + 20 + (m < 3 && m > -3 ? 9 * Math.exp(-m * m) : 0)); }
         }
       }
       // Before the first date the ruler simply starts.
       for (let sx = restX - left - W / 12; sx > -10; sx -= W / 12) { ctx.strokeStyle = css(fg, 0.3); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + 7); ctx.stroke(); }
       // While it draws, the arrow stays tied to its date.
-      if (ground - ay > 14) { ctx.strokeStyle = css(fg, 0.6); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(ax, ay + 24); ctx.lineTo(ax, y0 + 16); ctx.stroke(); ctx.setLineDash([]); }
+      if (!poly && ground - ay > 14) { ctx.strokeStyle = css(fg, 0.6); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(ax, ay + 18); ctx.lineTo(ax, y0 + 16); ctx.stroke(); ctx.setLineDash([]); }
 
+      ctx.globalAlpha = 1;
       const bent = Math.hypot(pluck.dx, pluck.dy) > 0.15, reach = small ? 50 : 78;
       const trace = (a, b) => {
         ctx.beginPath();
         for (let j = a; j <= b; j++) {
-          let x = X[j], y = Y[j];
+          let x = PX[j], y = PY[j];
           if (bent) {
             const d = ((x - pluck.x) ** 2 + (y - pluck.y) ** 2) / reach ** 2;
             if (d < 6) { const w = Math.exp(-d * 1.6) * Math.min(1, (tip - j) / 14); x += pluck.dx * w; y += pluck.dy * w; }
@@ -850,16 +868,16 @@
       };
       for (let a = 0; a < tip; a += 50) {
         const b = Math.min(tip, a + 50);
-        if (Math.max(X[a], X[b]) < left - 300 || Math.min(X[a], X[b]) > left + W + 300) continue;
+        if (Math.max(PX[a], PX[b]) < left - 300 || Math.min(PX[a], PX[b]) > left + W + 300) continue;
         ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(Math.max(0, a - 1), Math.min(tip, b + 1));
         ctx.lineCap = "round"; ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(Math.max(0, a - 3), Math.min(tip, b + 1));
       }
-      if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 3 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 26 + ping * 56, 0, 7); ctx.stroke(); }
+      if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 2 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 17 + ping * 26, 0, 7); ctx.stroke(); }
       // The arrowhead.
-      const z = (small ? 0.72 : 1.12) * (1 + grow * 0.2);
+      const z = (small ? 0.82 : 1) * (1 + grow * 0.14);
       ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(z, z); ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-14, -25); ctx.lineTo(-6, 0); ctx.lineTo(-14, 25); ctx.closePath();
-      ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = 11; ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 4.5; ctx.stroke(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-4.5, 0); ctx.lineTo(-8, 10); ctx.closePath();
+      ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = 9.5; ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 5; ctx.stroke(); ctx.fill();
       ctx.restore();
     };
     const feel = (dt) => {
@@ -871,7 +889,104 @@
       for (const a of ["x", "y"]) { const d = `d${a}`, v = `v${a}`; pluck[v] += ((pluck.held ? pluck[`t${a}`] : 0) - pluck[d]) * k * dt - pluck[v] * c * dt; pluck[d] = clampN(pluck[d] + pluck[v] * dt, -34, 34); }
       return Math.abs(near - grow) > 0.004 || Math.abs(growV) > 0.02 || Math.abs(leanTo - lean) > 0.1 || Math.hypot(pluck.vx, pluck.vy) > 2 || (!pluck.held && Math.hypot(pluck.dx, pluck.dy) > 0.15);
     };
-    const draw = (dt, now) => {
+    /* Closed, the cord is a washing line whose end points at the button. Opening unrolls it into the axis. */
+    const M = 260, shutBox = one(".shut"), toggle = one(".fold"), pegEls = $$(".peg"), names = $$("h1 span"), hit = one(".line-hit"), lead = one(".lead");
+    const smooth = (v) => { v = clampN(v, 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); };
+    const fold = { k: 0, to: 0, Hc: 0, x: [], y: [], ox: [], oy: [], bg: PALE, fg: INK, cord: CYAN, ang: 0, hello: true, names: [], poke: 0, pokeV: 0, pokeTo: 0 };
+    const resample = (xs, ys, from, to) => { const x = [], y = []; for (let q = 0; q < M; q++) { const v = lerp(from, to, q / (M - 1)), a = Math.floor(v), b = Math.min(to, a + 1); x.push(lerp(xs[a], xs[b], v - a)); y.push(lerp(ys[a], ys[b], v - a)); } return [x, y]; };
+    const buildShut = () => {
+      const small = narrow(), Hc = fold.Hc = parseFloat(getComputedStyle(el).getPropertyValue("--shut"));
+      const xL = small ? 20 : 366, gy = Hc - 42, yR = small ? 164 : 92, y1 = small ? 158 : 62, xa = W - 20 - toggle.offsetWidth - (small ? 22 : 30), x1 = xL + (small ? 44 : 74), sag = small ? 22 : 44;
+      const probe = document.createElementNS(NS, "path");
+      probe.setAttribute("d", `M ${W + 24} ${yR} C ${W - (W - x1) * 0.3} ${yR + sag * 1.3} ${x1 + (small ? 60 : 150)} ${y1 + sag * 1.35} ${x1} ${y1} C ${x1 - (small ? 22 : 38)} ${y1 - (small ? 11 : 15)} ${xL} ${y1 - (small ? 8 : 10)} ${xL} ${y1 + (small ? 40 : 56)} C ${xL} ${gy - (small ? 60 : 66)} ${xL + (small ? 2 : 4)} ${gy} ${xL + (small ? 66 : 104)} ${gy} L ${xa} ${gy}`);
+      const total = probe.getTotalLength(); fold.x = []; fold.y = [];
+      for (let q = 0; q < M; q++) { const pt = probe.getPointAtLength(total * q / (M - 1)); fold.x.push(pt.x); fold.y.push(pt.y); }
+      // Hang as many pieces as the line has room for.
+      const from = x1 + (small ? -14 : -8), room = W - (small ? 8 : 18) - from, z = small ? 0.78 : clampN(room / 725, 0.86, 1.12), pitch = 126 * z;
+      const count = clampN(Math.round(room / pitch), 2, pegs.length), list = small ? [1, 2, 3, 0, 4, 5] : [1, 2, 3, 0, 5, 4], use = list.slice(0, count).sort((a, b) => a - b);
+      const wide = use.reduce((n, q) => n + pegs[q].w * z, 0), gap = (room - wide) / Math.max(1, count - 1); let x = from;
+      pegEls.forEach((b, q) => {
+        const g = pegs[q]; b.hidden = !use.includes(q); if (b.hidden) return;
+        g.cx = x + g.w * z / 2; x += g.w * z + gap; g.at = 0;
+        for (let j = 0; j < M && fold.x[j] > x1; j++) if (Math.abs(fold.x[j] - g.cx) < Math.abs(fold.x[g.at] - g.cx)) g.at = j;
+        g.a ??= 0; g.v ??= 0; b.style.width = `${g.w * z}px`; b.style.height = `${g.h * z}px`; b.style.setProperty("--z", z);
+      });
+      // Where the two halves of the name sit when closed.
+      const h1 = one("h1"), size = parseFloat(getComputedStyle(h1).fontSize), want = small ? 27 : 82;
+      fold.names = names.map((n, q) => {
+        const s = want / size, left = small ? 20 + (q ? names[0].offsetWidth * s + 6 : 0) : 27, top = small ? 30 : 34 + q * want * 0.87;
+        return { s, dx: left - h1.offsetLeft - n.offsetLeft, dy: top - h1.offsetTop - n.offsetTop };
+      });
+      hit.style.cssText = `left:${xL + 40}px;width:${xa - xL - 20}px;top:${gy - 20}px`;
+    };
+    const drawShut = (dt) => {
+      const dir = Math.sign(fold.to - fold.k), small = narrow();
+      fold.k = dt ? clampN(fold.k + dir * dt / 0.95, 0, 1) : fold.to;
+      const k = fold.k, e = smooth(k), P = { x: [], y: [] };
+      fold.pokeV += ((fold.pokeTo - fold.poke) * 420 - fold.pokeV * 20) * (dt || 0); fold.poke = dt ? fold.poke + fold.pokeV * dt : fold.pokeTo;
+      // The far end lets go first and the rest follows, like rope.
+      for (let q = 0; q < M; q++) { const u = q / (M - 1), w = smooth(k * 1.5 - 0.12 - 0.38 * (1 - u)); P.x.push(lerp(fold.x[q] + fold.poke * u ** 6 * (1 - k), fold.ox[q], w)); P.y.push(lerp(fold.y[q], fold.oy[q], w)); }
+      // Half way the two shapes disagree, so relax the corners the way slack rope would.
+      const slack = Math.round(11 * Math.sin(Math.PI * k));
+      if (slack) for (const axis of ["x", "y"]) {
+        const v = P[axis], sum = [0]; for (const n of v) sum.push(sum[sum.length - 1] + n);
+        P[axis] = v.map((_, q) => { const g = Math.min(slack, q, M - 1 - q); return (sum[q + g + 1] - sum[q - g]) / (2 * g + 1); });
+      }
+      const t = smooth((k - 0.3) / 0.4), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.68) / 0.32, 0, 1);
+      el.style.height = `${lerp(fold.Hc, H, smooth(k / 0.75))}px`;
+      el.style.setProperty("--bg", css(mix(PALE, fold.bg, t))); el.style.setProperty("--fg", css(fg)); el.style.setProperty("--shown", shown);
+      const ax = P.x[M - 1], ay = P.y[M - 1]; ang = lerp(0, fold.ang, e);
+      paint(0, css(mix(CYAN, fold.cord, t)), fg, ax, ay, P, shown);
+      names.forEach((n, q) => {
+        // The second half steps aside before it lines up, so the two never cross.
+        const a = fold.names[q], w = fold.hello ? e : 0, early = fold.hello ? smooth(k / 0.62) : 0, late = fold.hello ? smooth((k - 0.38) / 0.62) : 0, wx = q ? (small ? late : early) : w, wy = q ? (small ? early : late) : w;
+        n.style.transform = `translate(${a.dx * (1 - wx)}px, ${a.dy * (1 - wy)}px) scale(${lerp(a.s, 1, w)})`; n.style.opacity = fold.hello ? 1 : clampN(1 - k * 2.4, 0, 1);
+      });
+      lead.style.opacity = fold.hello ? shown : 0;
+      const gone = clampN(1 - k * 3.2, 0, 1); shutBox.style.opacity = gone; shutBox.style.visibility = gone ? "visible" : "hidden";
+      let busy = k !== fold.to || Math.abs(fold.pokeTo - fold.poke) > 0.1 || Math.abs(fold.pokeV) > 1;
+      pegs.forEach((g, q) => {
+        if (pegEls[q].hidden) return;
+        if (dt) { g.v += (-g.a * 70 - g.v * 3.6 + (k !== fold.to ? dir * 90 : 0)) * dt; g.a = clampN(g.a + g.v * dt, -22, 22); } else g.a = g.v = 0;
+        if (Math.abs(g.a) > 0.05 || Math.abs(g.v) > 0.4) busy = true;
+        pegEls[q].style.transform = `translate(${P.x[g.at]}px, ${P.y[g.at]}px) translateX(-50%) rotate(${g.tilt + g.a}deg)`;
+      });
+      const bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 35 : 48);
+      bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)";
+      if (k !== fold.to) return true;
+      if (k === 1) { names.forEach((n) => { n.style.transform = n.style.opacity = ""; }); lead.style.opacity = ""; el.style.setProperty("--shown", 1); pageScroll?.refresh(); last = performance.now(); return drawOpen(dt, last); }
+      if (!fold.hello) { fold.hello = true; atHello(); drawOpen(0, 0); return drawShut(0); }
+      pageScroll?.refresh();
+      return busy;
+    };
+    const atHello = () => { reel.scrollTo({ left: 0, behavior: "instant" }); len = ends[1]; lastP = 0; ping = 1; };
+    const setOpen = (open) => {
+      if (open === Boolean(fold.to)) return;
+      if (open && fold.k === 0) {
+        atHello(); drawOpen(0, 0); hint.classList.remove("off"); touched = false;
+        Object.assign(fold, { hello: true, bg: PALE, fg: INK, cord: CYAN, ang: 0, ox: Array.from({ length: M }, (_, q) => lerp(-30, restX, q / (M - 1))), oy: Array(M).fill(ground) });
+      } else if (!open && fold.k === 1) {
+        // Fold from wherever it is: whatever the cord is drawing unravels back into the washing line.
+        clearTimeout(idleT); const left = reel.scrollLeft, p = clampN(left / W, 0, N - 1), n = Math.round(p), tip = clampN(Math.floor(len), 1, X.length - 1); let a = tip - 1; while (a > 0 && X[a] > left - 24) a--;
+        const [x, y] = resample(X, Y, a, tip); pull = null; ping = 1; leave();
+        Object.assign(fold, { hello: p < 0.02, bg: stops[n].bg, fg: stops[n].fg, cord: stops[n].cord, ang: Math.atan2(Math.sin(ang), Math.cos(ang)), ox: x.map((v) => v - left), oy: y });
+        mini.classList.remove("in"); if (!fold.hello) { words[0].style.transform = ""; words[0].style.visibility = "visible"; }
+      }
+      fold.to = open ? 1 : 0; fold.pokeTo = 0;
+      toggle.setAttribute("aria-expanded", open); toggle.firstElementChild.textContent = open ? "Close timeline" : "Career timeline";
+      if (!open) buildShut();
+      shutState(); run();
+    };
+    const shutState = () => { const open = Boolean(fold.to); el.classList.toggle("open", open); shutBox.inert = open; hit.hidden = open; for (const n of [reel, handle, one(".line-nav")]) n.inert = !open; };
+    toggle.addEventListener("click", () => setOpen(!fold.to)); hit.addEventListener("click", () => setOpen(true));
+    for (const n of [toggle, hit]) { n.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !fold.to) { fold.pokeTo = 9; run(); } }); n.addEventListener("pointerleave", () => { fold.pokeTo = 0; run(); }); }
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && fold.to) { setOpen(false); toggle.focus({ preventScroll: true }); } });
+    pegEls.forEach((b, q) => {
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { pegs[q].v += clampN(e.movementX * 9, -70, 70) || 40; run(); } });
+      b.addEventListener("click", () => { select(pegs[q].page); const y = document.querySelector("#stage").getBoundingClientRect().top + scrollY - 24; scrollTo({ top: y, behavior: still.matches ? "auto" : "smooth" }); });
+    });
+    const draw = (dt, now) => fold.k === 1 && fold.to === 1 ? drawOpen(dt, now) : drawShut(dt);
+    const drawOpen = (dt, now) => {
       const alive = feel(dt);
       if (pull) {
         const over = Math.sign(pull.d) * Math.max(0, Math.abs(pull.d) - 24);
@@ -891,10 +1006,10 @@
       const idle = !touched && !still.matches && len === goal, nudge = idle ? Math.max(0, Math.sin(now / 260)) * 9 * (now % 3268 < 1634 ? 1 : 0) : 0;
       const pad = small ? 26 : 40, ax = clampN(lerp(X[j], X[j + 1], part) - left, pad, W - pad) + nudge + (pull ? clampN(pull.d * 0.35, -30, 30) : 0) + lean, ay = lerp(Y[j], Y[j + 1], part);
       paint(left, css(mix(A.cord, B.cord, t)), fg, ax, ay);
-      handle.style.transform = `translate(${ax - 36}px, ${ay - 36}px)`;
+      handle.style.transform = `translate(${ax - 28}px, ${ay - 28}px)`;
 
-      const pw = small ? 27 : 36;
-      pill.style.transform = `translate(${clampN(ax, pw + 6, W - pw - 6)}px, ${ground + (small ? 30 : 38)}px)`;
+      const pw = small ? 25 : 29;
+      pill.style.transform = `translate(${clampN(ax, pw + 6, W - pw - 6)}px, ${ground + (small ? 26 : 30)}px)`;
       const yr = yearAt(progress());
       wheels.forEach((b, d) => {
         // Only the last digit rolls freely; the others turn with it at the end of a decade.
@@ -913,7 +1028,7 @@
       });
 
       // The fly rides on the shaft and lags when the arrow bolts.
-      const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 14 : 20), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 44 : 68), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
+      const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 35 : 48), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
       fx += dx * e; fy += dy * e;
       const settled = len === goal, moving = !settled || pull || alive || ping < 1 || Math.hypot(dx, dy) > 0.4 || Math.abs(turn) > 0.004 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3 || idle;
       bug.classList.toggle("air", !settled || onArrow); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
@@ -1018,44 +1133,48 @@
 
     // The names: the marker of the current stop stretches like jelly to the name under the mouse, and lets go of the old one on click.
     const nav = one(".line-nav"), jelly = one(".goo path");
-    const tail = { x: 0, v: 0, to: 0 }, front = { x: 0, v: 0, to: 0 };
-    let over = -1, chosen = -1, pullX = 0, gooRaf = 0, gooLast = 0, aimT = 0, boxW = 0;
+    const tail = { x: 0, v: 0, to: 0, w: 60, tw: 60 }, front = { x: 0, v: 0, to: 0, w: 60, tw: 60 };
+    let over = -1, chosen = -1, pullX = 0, gooRaf = 0, gooLast = 0, aimT = 0, fitted = false;
+    // Two drops and the thread between them, drawn as one outline.
     const jellyPath = () => {
-      const gap = Math.abs(front.x - tail.x), s = Math.min(1, gap / (boxW * 1.5)), H = 17, cy = 22;
-      const speed = clampN((front.v - tail.v) / 1600, -1, 1), fast = Math.abs(speed);
-      const R = 14, box = (x, c, w, h) => { const d = Math.abs(x - c) - w / 2 + R; return d > R ? 0 : d <= 0 ? h : h - R + Math.sqrt(R * R - d * d); };
-      const wt = boxW * (1 - 0.16 * s), ht = H * (1 - 0.14 * s), wf = boxW * (1 - 0.06 * s + 0.14 * fast), hf = H * (1 - 0.16 * fast);
-      const dir = Math.sign(front.x - tail.x) || 1, a = tail.x + dir * (wt / 2 - R), b = front.x - dir * (wf / 2 - R), span = (b - a) * dir;
-      const thin = 2.2 + (H - 3) * Math.exp(-Math.max(0, span) / 75), run = Math.min(span / 2, 46);
-      const x0 = Math.min(tail.x - wt / 2, front.x - wf / 2), x1 = Math.max(tail.x + wt / 2, front.x + wf / 2), n = Math.ceil((x1 - x0) / 0.7);
+      const gap = Math.abs(front.x - tail.x), s = Math.min(1, gap / 170), H = 18, cy = 22;
+      const speed = clampN((front.v - tail.v) / 1500, -1, 1), fast = Math.abs(speed);
+      const drop = (x, c, w, h) => { const u = Math.abs(x - c) / (w / 2); return u >= 1 ? 0 : h * (1 - u ** 2.5) ** 0.44; };
+      const wt = tail.w * (1 - 0.1 * s), ht = H * (1 - 0.12 * s), wf = front.w * (1 + 0.2 * fast), hf = H * (1 - 0.18 * fast);
+      const dir = Math.sign(front.x - tail.x) || 1, a = tail.x + dir * wt * 0.1, b = front.x - dir * wf * 0.1, span = (b - a) * dir;
+      const thin = 1.8 + (H - 2.4) * Math.exp(-Math.max(0, span) / 62), ra = Math.min(span * 0.5, wt * 0.72), rb = Math.min(span * 0.5, wf * 0.72);
+      // A long thread hangs under the names it passes instead of striking them out.
+      const sag = 13 * clampN((span - 190) / 120, 0, 1);
+      const x0 = Math.min(tail.x - wt / 2, front.x - wf / 2), x1 = Math.max(tail.x + wt / 2, front.x + wf / 2), n = Math.ceil((x1 - x0) / 0.6);
       let top = "", low = "";
       for (let i = 0; i <= n; i++) {
-        const x = x0 + (x1 - x0) * i / n, t = (x - a) / (b - a || 1);
-        let h = Math.max(box(x, tail.x, wt, ht), box(x, front.x, wf, hf));
-        let y = cy;
+        // Bunch the samples at both ends, where the outline turns.
+        const x = x0 + (x1 - x0) * (0.5 - 0.5 * Math.cos(Math.PI * i / n)), t = (x - a) / (b - a || 1);
+        let h = Math.max(drop(x, tail.x, wt, ht), drop(x, front.x, wf, hf)), y = cy;
         if (span > 0 && t > 0 && t < 1) {
-          // One soft S from each body into the thread between them.
-          const near = t < 0.5, e = Math.min(1, (near ? t : 1 - t) * span / run), body = near ? ht : hf;
+          const first = t < 0.5, e = Math.min(1, (first ? t * span / ra : (1 - t) * span / rb)), body = first ? ht : hf;
           h = thin + (body - thin) * (0.5 + 0.5 * Math.cos(e * Math.PI));
-          y += Math.sin(t * Math.PI) ** 2 * speed * 9;
+          y += Math.sin(t * Math.PI) ** 2 * speed * 9 + sag * smooth(Math.min(t, 1 - t) * span / 120);
         }
-        top += `${i ? "L" : "M"}${x.toFixed(1)} ${(y - h).toFixed(2)}`; low = `L${x.toFixed(1)} ${(y + h).toFixed(2)}` + low;
+        top += `${i ? "L" : "M"}${x.toFixed(2)} ${(y - h).toFixed(2)}`; low = `L${x.toFixed(2)} ${(y + h).toFixed(2)}` + low;
       }
       jelly.setAttribute("d", top + low + "Z");
     };
     const gooStep = (now) => {
       const dt = Math.min(0.032, (now - gooLast) / 1000 || 0.016); gooLast = now;
-      for (const [q, k, c] of [[front, 300, 21], [tail, 210, 19]]) for (let i = 0; i < 2; i++) { q.v += ((q.to - q.x) * k - q.v * c) * dt / 2; q.x += q.v * dt / 2; }
+      for (const [q, k, c] of [[front, 300, 21], [tail, 210, 19]]) for (let i = 0; i < 2; i++) { q.v += ((q.to - q.x) * k - q.v * c) * dt / 2; q.x += q.v * dt / 2; q.w += (q.tw - q.w) * (1 - Math.exp(-dt * 7)); }
       const busy = [tail, front].some((q) => Math.abs(q.to - q.x) > 0.1 || Math.abs(q.v) > 2);
-      if (!busy) for (const q of [tail, front]) { q.x = q.to; q.v = 0; }
+      if (!busy) for (const q of [tail, front]) { q.x = q.to; q.v = 0; q.w = q.tw; }
       jellyPath(); gooRaf = busy ? requestAnimationFrame(gooStep) : 0;
     };
     const place = (jump) => {
       const base = chosen >= 0 ? chosen : Math.max(0, on), mid = (n) => tabs[n].offsetLeft + tabs[n].offsetWidth / 2;
       if (!tabs[0].offsetWidth) return;
-      jump ||= !boxW || still.matches; boxW = Math.min(tabs[0].offsetWidth, 112);
+      jump ||= !fitted || still.matches; fitted = true;
+      const fit = (n) => { const g = document.createRange(); g.selectNodeContents(tabs[n]); return Math.min(tabs[n].offsetWidth + 8, Math.max(52, g.getBoundingClientRect().width + (narrow() ? 20 : 40))); };
+      tail.tw = fit(base); front.tw = fit(over >= 0 ? over : base);
       tail.to = mid(base); front.to = over >= 0 ? mid(over) + (over === base ? 0 : pullX) : tail.to;
-      if (jump) { for (const q of [tail, front]) { q.x = q.to; q.v = 0; } jellyPath(); }
+      if (jump) { for (const q of [tail, front]) { q.x = q.to; q.v = 0; q.w = q.tw; } jellyPath(); }
       else if (!gooRaf) { gooLast = performance.now(); gooRaf = requestAnimationFrame(gooStep); }
     };
     home = (jump) => { if (chosen === on) chosen = -1; place(jump); };
@@ -1069,12 +1188,15 @@
     });
     nav.addEventListener("pointerleave", () => { over = -1; place(); });
 
-    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; home(true); run(); };
+    const refit = () => { const i = Math.max(0, on); build(); buildShut(); reel.scrollLeft = i * W; len = ends[i + 1]; home(true); if (fold.k !== fold.to) fold.k = fold.to; if (fold.to) el.style.height = `${H}px`; run(); };
     const size = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) refit(); });
     size.observe(reel);
     return {
       el,
-      show() { active = true; touched = false; build(); reel.scrollLeft = 0; len = 0; ang = 0; lastP = 0; fx = -80; fy = ground - 60; on = -1; leave(); run(); },
+      show() {
+        active = true; build(); buildShut(); on = -1; atHello(); drawOpen(0, 0);
+        Object.assign(fold, { k: 0, to: 0, hello: true, ox: fold.x, oy: fold.y }); toggle.setAttribute("aria-expanded", "false"); toggle.firstElementChild.textContent = "Career timeline"; shutState(); drawShut(0); run();
+      },
       hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
     };
   }
@@ -1087,7 +1209,7 @@
     for (const v of Object.values(views)) { v.el.hidden = true; now.before(v.el); }
     const bar = document.createElement("nav");
     bar.className = "switch"; bar.setAttribute("aria-label", "Versões do topo");
-    bar.innerHTML = [["now", "Atual"], ["timeline", "Timeline"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+    bar.innerHTML = [["now", "Atual"], ["timeline", "Varal + timeline"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
     document.body.append(bar);
     let current = null;
     const pick = (id) => {
