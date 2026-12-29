@@ -266,7 +266,8 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
 .tl .line-nav button { position: relative; transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.7, 0.45, 1); }
 .tl .line-nav button:active { transform: scale(0.93); }
 .goo { position: absolute; left: 0; top: 0; width: 100%; height: 44px; overflow: visible; pointer-events: none; }
-.goo path { fill: color-mix(in srgb, var(--fg) 13%, transparent); }
+.goo path { opacity: 0.13; }
+.goo stop { stop-color: var(--fg); }
 .ghost { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; transition: opacity 0.12s; }
 .ghost.on { opacity: 1; }
 .ghost svg { position: absolute; left: -16px; top: -16px; transform: scale(0.5); transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.4, 1); }

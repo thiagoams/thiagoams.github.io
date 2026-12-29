@@ -769,7 +769,7 @@
       <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
       <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
       <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
-      <nav class="line-nav" aria-label="Timeline stops"><svg class="goo" aria-hidden="true"><path/></svg>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>
+      <nav class="line-nav" aria-label="Timeline stops"><svg class="goo" aria-hidden="true"><linearGradient id="goo-${deck ? "deck" : "line"}" gradientUnits="userSpaceOnUse" y1="0" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient><path fill="url(#goo-${deck ? "deck" : "line"})"/></svg>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>
       <button type="button" class="fold" aria-expanded="false"><span>Career timeline</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.500 6 8 10.500 12.500 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     wireContact(el);
     const $$ = (q) => [...el.querySelectorAll(q)], one = (q) => el.querySelector(q);
@@ -1225,17 +1225,18 @@
     reel.addEventListener("click", (e) => { if (press?.dir && Math.abs(e.clientX - press.x) < 5) { lift(0); hold(); go(press.at + press.dir); } press = null; });
 
     // The names: the marker of the current stop stretches like jelly to the name under the mouse, and lets go of the old one on click.
-    const nav = one(".line-nav"), jelly = one(".goo path");
+    const nav = one(".line-nav"), jelly = one(".goo path"), fade = one(".goo linearGradient");
     const tail = { x: 0, v: 0, to: 0, w: 60, tw: 60 }, front = { x: 0, v: 0, to: 0, w: 60, tw: 60 };
     let over = -1, chosen = -1, pullX = 0, gooRaf = 0, gooLast = 0, aimT = 0, fitted = false;
-    // Two drops and the thread between them, drawn as one outline.
+    // One outline: the current stop is a rounded box that keeps its shape; hovering pulls a softer, half as strong drop out of its side.
     const jellyPath = () => {
-      const gap = Math.abs(front.x - tail.x), s = Math.min(1, gap / 170), H = 18, cy = 22;
+      const gap = Math.abs(front.x - tail.x), away = Math.min(1, gap / 60), H = 17, R = 10, cy = 22;
       const speed = clampN((front.v - tail.v) / 1500, -1, 1), fast = Math.abs(speed);
+      const box = (x, c, w, h) => { const d = Math.abs(x - c) - w / 2 + R; return d > R ? 0 : d <= 0 ? h : h - R + Math.sqrt(R * R - d * d); };
       const drop = (x, c, w, h) => { const u = Math.abs(x - c) / (w / 2); return u >= 1 ? 0 : h * (1 - u ** 2.5) ** 0.44; };
-      const wt = tail.w * (1 - 0.1 * s), ht = H * (1 - 0.12 * s), wf = front.w * (1 + 0.2 * fast), hf = H * (1 - 0.18 * fast);
-      const dir = Math.sign(front.x - tail.x) || 1, a = tail.x + dir * wt * 0.1, b = front.x - dir * wf * 0.1, span = (b - a) * dir;
-      const thin = 1.8 + (H - 2.4) * Math.exp(-Math.max(0, span) / 62), ra = Math.min(span * 0.5, wt * 0.72), rb = Math.min(span * 0.5, wf * 0.72);
+      const wt = tail.w, wf = front.w * (1 + 0.2 * fast), hf = H * (1 - 0.18 * fast);
+      const dir = Math.sign(front.x - tail.x) || 1, a = tail.x + dir * wt / 2, b = front.x - dir * wf * 0.1, span = (b - a) * dir;
+      const thin = 1.8 + (H - R - 1.8) * Math.exp(-Math.max(0, span) / 62), ra = Math.min(span * 0.4, 30), rb = Math.min(span * 0.6, wf * 0.72);
       // A long thread hangs under the names it passes instead of striking them out.
       const sag = 13 * clampN((span - 190) / 120, 0, 1);
       const x0 = Math.min(tail.x - wt / 2, front.x - wf / 2), x1 = Math.max(tail.x + wt / 2, front.x + wf / 2), n = Math.ceil((x1 - x0) / 0.6);
@@ -1243,15 +1244,16 @@
       for (let i = 0; i <= n; i++) {
         // Bunch the samples at both ends, where the outline turns.
         const x = x0 + (x1 - x0) * (0.5 - 0.5 * Math.cos(Math.PI * i / n)), t = (x - a) / (b - a || 1);
-        let h = Math.max(drop(x, tail.x, wt, ht), drop(x, front.x, wf, hf)), y = cy;
+        let h = Math.max(box(x, tail.x, wt, H), lerp(box(x, front.x, wf, hf), drop(x, front.x, wf, hf), away)), y = cy;
         if (span > 0 && t > 0 && t < 1) {
-          const first = t < 0.5, e = Math.min(1, (first ? t * span / ra : (1 - t) * span / rb)), body = first ? ht : hf;
-          h = thin + (body - thin) * (0.5 + 0.5 * Math.cos(e * Math.PI));
+          const from = clampN(t * span / ra, 0, 1), to = clampN((1 - t) * span / rb, 0, 1);
+          h = Math.max(thin + (H - R - thin) * (0.5 + 0.5 * Math.cos(from * Math.PI)), thin + (hf - thin) * (0.5 + 0.5 * Math.cos(to * Math.PI)));
           y += Math.sin(t * Math.PI) ** 2 * speed * 9 + sag * smooth(Math.min(t, 1 - t) * span / 120);
         }
         top += `${i ? "L" : "M"}${x.toFixed(2)} ${(y - h).toFixed(2)}`; low = `L${x.toFixed(2)} ${(y + h).toFixed(2)}` + low;
       }
       jelly.setAttribute("d", top + low + "Z");
+      fade.setAttribute("x1", a - dir); fade.setAttribute("x2", a + dir); fade.lastElementChild.style.stopOpacity = 1 - 0.5 * away;
     };
     const gooStep = (now) => {
       const dt = Math.min(0.032, (now - gooLast) / 1000 || 0.016); gooLast = now;
@@ -1264,8 +1266,9 @@
       const base = chosen >= 0 ? chosen : Math.max(0, on), mid = (n) => tabs[n].offsetLeft + tabs[n].offsetWidth / 2;
       if (!tabs[0].offsetWidth) return;
       jump ||= !fitted || still.matches; fitted = true;
+      const room = (n) => Math.min(tabs[n].offsetWidth, 112);
       const fit = (n) => { const g = document.createRange(); g.selectNodeContents(tabs[n]); return Math.min(tabs[n].offsetWidth + 8, Math.max(52, g.getBoundingClientRect().width + (narrow() ? 20 : 40))); };
-      tail.tw = fit(base); front.tw = fit(over >= 0 ? over : base);
+      tail.tw = room(base); front.tw = over >= 0 && over !== base ? fit(over) : room(base);
       tail.to = mid(base); front.to = over >= 0 ? mid(over) + (over === base ? 0 : pullX) : tail.to;
       if (jump) { for (const q of [tail, front]) { q.x = q.to; q.v = 0; q.w = q.tw; } jellyPath(); }
       else if (!gooRaf) { gooLast = performance.now(); gooRaf = requestAnimationFrame(gooStep); }
