@@ -1,10 +1,10 @@
-// Prototype only. Lets the real page boot, then swaps its header for one of four versions.
+// Prototype only. Lets the real page boot, then swaps its header for one of five versions.
 {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const narrow = () => innerWidth <= 800;
-  const store = { get: () => { try { return localStorage.topo2; } catch { return null; } }, set: (v) => { try { localStorage.topo2 = v; } catch {} } };
+  const store = { get: () => { try { return localStorage.topo3; } catch { return null; } }, set: (v) => { try { localStorage.topo3 = v; } catch {} } };
 
   const contactHtml = (email) => `<button class="contact" type="button" data-email="${email}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${email}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>`;
 
@@ -410,6 +410,37 @@
     };
   }
 
+  // Shared by both journeys: tabs, arrow keys, wheel and mouse drag.
+  function sideways(reel, tabs, N, width, at) {
+    const go = (i) => reel.scrollTo({ left: clampN(i, 0, N - 1) * width(), behavior: still.matches ? "auto" : "smooth" });
+    tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+    reel.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(at() + d); } });
+
+    // A mouse wheel moves one stop per gesture; at either end the page scrolls as usual.
+    let wait = 0, lastWheel = 0, aim = 0;
+    reel.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const t = performance.now(), fresh = t - lastWheel > 160; lastWheel = t;
+      if (t > wait) aim = at();
+      const next = aim + Math.sign(e.deltaY);
+      if (next < 0 || next >= N) { if (t < wait || !fresh) e.preventDefault(); return; }
+      e.preventDefault();
+      if (t < wait) return;
+      wait = t + 620; aim = next; go(next);
+    }, { passive: false });
+
+    let grabX = null, startLeft = 0, startStop = 0;
+    reel.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button) return; grabX = e.clientX; startLeft = reel.scrollLeft; startStop = at(); reel.setPointerCapture(e.pointerId); reel.classList.add("drag"); });
+    reel.addEventListener("pointermove", (e) => { if (grabX !== null) reel.scrollLeft = startLeft - (e.clientX - grabX); });
+    const drop = (e) => {
+      if (grabX === null) return;
+      const moved = grabX - e.clientX; grabX = null;
+      const to = Math.abs(moved) > 60 ? startStop + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved) / width())) : startStop;
+      go(to); setTimeout(() => { if (grabX === null) reel.classList.remove("drag"); }, still.matches ? 0 : 600);
+    };
+    reel.addEventListener("pointerup", drop); reel.addEventListener("pointercancel", drop);
+  }
+
   /* ---------- D. Journey: the fly draws one line through every stop ---------- */
   function journey(site) {
     const el = document.createElement("header");
@@ -513,34 +544,8 @@
     };
     const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = draw(still.matches ? 0 : Math.max(dt, 0.001)) && active ? requestAnimationFrame(step) : 0; };
     const run = () => { if (!raf && active) { last = performance.now(); raf = requestAnimationFrame(step); } };
-    const go = (i) => reel.scrollTo({ left: clampN(i, 0, N - 1) * W, behavior: still.matches ? "auto" : "smooth" });
     reel.addEventListener("scroll", run, { passive: true });
-    tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
-    reel.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(on + d); } });
-
-    // A mouse wheel moves one stop per gesture; at either end the page scrolls as usual.
-    let wait = 0, lastWheel = 0, aim = 0;
-    reel.addEventListener("wheel", (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const t = performance.now(), fresh = t - lastWheel > 160; lastWheel = t;
-      if (t > wait) aim = on;
-      const next = aim + Math.sign(e.deltaY);
-      if (next < 0 || next >= N) { if (t < wait || !fresh) e.preventDefault(); return; }
-      e.preventDefault();
-      if (t < wait) return;
-      wait = t + 620; aim = next; go(next);
-    }, { passive: false });
-
-    let grabX = null, startLeft = 0, startStop = 0;
-    reel.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button) return; grabX = e.clientX; startLeft = reel.scrollLeft; startStop = on; reel.setPointerCapture(e.pointerId); reel.classList.add("drag"); });
-    reel.addEventListener("pointermove", (e) => { if (grabX !== null) reel.scrollLeft = startLeft - (e.clientX - grabX); });
-    const drop = (e) => {
-      if (grabX === null) return;
-      const moved = grabX - e.clientX; grabX = null;
-      const to = Math.abs(moved) > 60 ? startStop + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved) / W)) : startStop;
-      go(to); setTimeout(() => { if (grabX === null) reel.classList.remove("drag"); }, still.matches ? 0 : 600);
-    };
-    reel.addEventListener("pointerup", drop); reel.addEventListener("pointercancel", drop);
+    sideways(reel, tabs, N, () => W, () => on);
     const reelSize = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = want(); run(); } });
     reelSize.observe(reel);
     return {
@@ -550,15 +555,169 @@
     };
   }
 
+  /* ---------- E. Journey v2: one palette, one outlined cord, light and ink taking turns ---------- */
+  function journey2(site) {
+    const el = document.createElement("header");
+    el.className = "top trip2";
+    const T = escapeHtml, NS = "http://www.w3.org/2000/svg";
+    const INK = [23, 25, 27], PALE = [240, 243, 243], CYAN = [117, 251, 253], WHITE = [255, 255, 255];
+    const star = Array.from({ length: 11 }, (_, k) => {
+      const a = (126 + k * 36) * Math.PI / 180, r = k % 2 ? 25 : 52;
+      return [84 + Math.cos(a) * r, 53 + Math.sin(a) * r].map((n) => n.toFixed(1)).join(" ");
+    });
+    // Drawings live in a 200 by 100 box; the fly rests at the right, from about x = 172.
+    const stops = [
+      { tab: "Hello", bg: PALE, fg: INK, cord: CYAN, from: [-8, 58],
+        ink: "C 42 62 62 8 40 8 C 18 8 24 78 66 72 C 112 64 106 4 82 6 C 58 10 74 88 116 74 C 152 60 146 14 125 17 C 103 21 122 72 172 46" },
+      { tab: "Draw", bg: INK, fg: PALE, cord: CYAN, title: "I guess you need to start somehow", text: "Flies in caps, comics, mushrooms with attitude.", todo: "Year, city, how it began", from: [-14, 14],
+        ink: "C 40 34 120 38 172 24", art: [["loko2", -6, 60], ["haha", 49, 45], ["mush", 90, 37], ["loko1", 119, 52]] },
+      { tab: "UX", bg: CYAN, fg: INK, cord: WHITE, title: "years of UX design", text: "People-centred, from first sketch to shipped screen.", todo: "Year, first design job", from: [-10, 32],
+        ink: "C 8 32 18 24 34 8 L 34 74 C 34 102 62 96 62 50 C 62 26 74 7 88 7 C 102 7 114 26 114 50 C 114 74 102 93 88 93 C 74 93 62 74 62 50 C 62 26 74 7 88 7 C 102 7 114 26 114 50 L 142 50 L 142 25 L 142 75 L 142 50 L 172 50" },
+      { tab: "Fintech", bg: PALE, fg: INK, cord: CYAN, title: "Mostly fintech, plus two more", text: "Cards, accounts, charts that have to make sense.", todo: "Years, companies, products", from: [-8, 82],
+        ink: "L 10 82 L 82 82 L 82 30 L 2 30 L 2 82 L 82 82 C 104 82 98 66 112 64 C 128 62 122 50 136 48 C 152 46 148 30 172 27",
+        fill: `<rect x="2" y="30" width="80" height="52" rx="5" fill="#17191b"/><rect x="10" y="41" width="13" height="10" rx="2" fill="#ec537a"/><path d="M10 46h13M16.5 41v10" stroke="#17191b" stroke-width=".7"/><g fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"><path d="M64 41q3 4 0 8M68 39q5 6 0 12M72 37q7 8 0 16"/></g><g fill="#fff">${[10, 25, 40, 55].map((x) => [0, 3, 6, 9].map((d) => `<circle cx="${x + d + 1}" cy="62" r="1"/>`).join("")).join("")}</g><rect x="10" y="70" width="24" height="2.6" rx="1.3" fill="#75fbfd"/><rect x="100" y="72" width="11" height="22" rx="2" fill="#17191b"/><rect x="117" y="62" width="11" height="32" rx="2" fill="#17191b"/><rect x="134" y="56" width="11" height="38" rx="2" fill="#17191b"/><rect x="151" y="43" width="11" height="51" rx="2" fill="#ec537a"/>` },
+      { tab: "Proto", bg: INK, fg: PALE, cord: CYAN, title: "Native apps and enterprise software", text: "No. 1 at prototyping and problem solving.", todo: "Year, a prototype you are proud of", from: [-8, 94],
+        ink: "L 20 94 L 50 94 L 50 2 L 6 2 L 6 94 L 64 94 L 162 94 L 162 20 L 64 20 L 64 94 L 162 94 L 172 92",
+        fill: `<rect x="6" y="2" width="44" height="92" rx="5" fill="#fff"/><rect x="21" y="7" width="14" height="3" rx="1.5" fill="#17191b"/><rect x="11" y="15" width="34" height="27" rx="3.5" fill="#75fbfd"/><image href="art/fly.webp" x="13" y="17" width="30" height="22"/><rect x="11" y="47" width="22" height="3.4" rx="1.7" fill="#17191b"/><rect x="11" y="53" width="32" height="2.2" rx="1.1" fill="#c9cfd0"/><rect x="11" y="57.500" width="26" height="2.2" rx="1.1" fill="#c9cfd0"/><rect x="11" y="77" width="34" height="9.500" rx="4.750" fill="#ec537a"/><path d="M23 81.700h10" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/><rect x="64" y="20" width="98" height="74" rx="5" fill="#fff"/><path d="M64 33h98" stroke="#dfe4e4"/><g fill="#c9cfd0"><circle cx="71" cy="27.500" r="1.500"/><circle cx="76" cy="27.500" r="1.500"/><circle cx="81" cy="27.500" r="1.500"/></g><rect x="70" y="39" width="20" height="6" rx="2" fill="#75fbfd"/><g fill="#dfe4e4"><rect x="70" y="50" width="17" height="2.400" rx="1.200"/><rect x="70" y="57" width="14" height="2.400" rx="1.200"/><rect x="70" y="64" width="18" height="2.400" rx="1.200"/><rect x="70" y="71" width="12" height="2.400" rx="1.200"/></g><rect x="97" y="39" width="26" height="4" rx="2" fill="#17191b"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47V86H97z" fill="#ffdbe4"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47" fill="none" stroke="#ec537a" stroke-width="2.200" stroke-linecap="round"/><circle cx="131" cy="62" r="2.800" fill="#fff" stroke="#ec537a" stroke-width="1.800"/>` },
+      { tab: "Now", bg: CYAN, fg: INK, cord: WHITE, title: "Three reviews, and still drawing", text: "Selection 2026 is right below.", from: [-8, 94],
+        ink: `C 20 94 36 98 ${star[0]} ${star.slice(1).map((s) => `L ${s}`).join(" ")} C 72 104 130 96 172 80`,
+        fill: `<path fill="#ec537a" d="M${star.join("L")}z"/><text x="84" y="63" text-anchor="middle" font-size="25" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
+    ];
+    const N = stops.length;
+    el.innerHTML = `
+      <div class="view">
+        ${stops.map((s) => `<svg class="lay under" aria-hidden="true"><g class="fill">${s.fill || ""}</g></svg>`).join("")}
+        <canvas aria-hidden="true"></canvas>
+        ${stops.map((s, i) => `<section class="lay words">
+          ${(s.art || []).map(([n]) => `<span class="hung"><img src="art/${n}.webp" alt=""></span>`).join("")}
+          ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>${s.todo ? `<p class="todo2">${T(s.todo)}</p>` : ""}</div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name)}</h1>`}</section>`).join("")}
+        <div class="fly air" aria-hidden="true"><span class="flip"><img src="art/fly-body.webp" alt=""><img src="art/fly-wings.webp" class="wings" alt=""><img src="art/fly-hat.webp" class="hat" alt=""></span></div>
+      </div>
+      <div class="reel" tabindex="0" role="region" aria-label="Journey, scrolls sideways"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
+      <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
+      <nav class="line-nav" aria-label="Journey stops"><span class="rule"><b></b></span>${stops.map((s, i) => `<button type="button" data-i="${i}">${s.tab}</button>`).join("")}</nav>`;
+    wireContact(el);
+    const $$ = (q) => [...el.querySelectorAll(q)];
+    const reel = el.querySelector(".reel"), canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d");
+    const bug = el.querySelector(".fly"), flip = el.querySelector(".flip"), mini = el.querySelector(".mini"), rule = el.querySelector(".rule b");
+    const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
+    const STEP = 5;
+    let W = 0, H = 0, X = [], Y = [], ends = [0], len = 0, fx = 0, fy = 0, dir = -1, turn = -1, swing = 0, swingV = 0, lastP = 0;
+    let raf = 0, last = 0, active = false, on = -1, dpr = 1;
+
+    const build = () => {
+      W = reel.clientWidth; H = reel.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const small = narrow(), probe = document.createElementNS(NS, "path");
+      const rawX = [], rawY = []; ends = [0];
+      let exit = null;
+      stops.forEach((s, i) => {
+        // Hello keeps the lower half for the name; the others give the drawing the full height.
+        const b = small ? { x: 22, y: i ? 84 : 150, w: W - 30, h: i ? H * 0.4 : H * 0.36 }
+          : i ? { x: W * 0.37, y: 74, w: W * 0.62, h: H - 74 - 92 } : { x: W * 0.36, y: 60, w: W * 0.63, h: H * 0.5 };
+        const k = Math.min(b.w / 200, b.h / 100), ox = b.x + b.w - 200 * k, oy = b.y + (b.h - 100 * k) / 2;
+        const px = (u) => i * W + ox + u * k, py = (u) => oy + u * k;
+        const at = [px(s.from[0]), py(s.from[1])], p0 = exit || [-30, py(40)];
+        const bend = (a, c) => `C ${lerp(a[0], c[0], 0.5)} ${a[1]} ${lerp(a[0], c[0], 0.5)} ${c[1]} ${c[0]} ${c[1]} `;
+        // On wide screens the cord crosses above the text, then drops into the drawing.
+        const over = [[i * W + 60, H * 0.25], [i * W + W * 0.29, H * 0.25]];
+        const d = `M ${p0[0]} ${p0[1]} ` + (i && !small ? bend(p0, over[0]) + `L ${over[1].join(" ")} ` + bend(over[1], at) : bend(p0, at)) +
+          s.ink.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, c) => `${px(+a)} ${py(+c)}`);
+        probe.setAttribute("d", d);
+        const total = probe.getTotalLength();
+        for (let q = i ? STEP : 0; q <= total; q += STEP) { const pt = probe.getPointAtLength(q); rawX.push(pt.x); rawY.push(pt.y); }
+        ends.push(rawX.length - 1);
+        exit = [px(172), py(+s.ink.trim().split(" ").pop())];
+        fills[i].setAttribute("transform", `translate(${ox} ${oy}) scale(${k})`);
+        s.k = k; s.ox = ox; s.oy = oy;
+      });
+      // A moving average rounds every corner by the same amount.
+      const R = small ? 2 : 3; X = []; Y = [];
+      for (let q = 0; q < rawX.length; q++) {
+        let a = 0, c = 0, n = 0;
+        for (let j = Math.max(0, q - R); j <= Math.min(rawX.length - 1, q + R); j++) { a += rawX[j]; c += rawY[j]; n++; }
+        X.push(a / n); Y.push(c / n);
+      }
+      // Peg each painting where the cord really passes.
+      const s = stops[1];
+      hung.forEach((h, q) => {
+        const [, u, w] = s.art[q], cx = W + s.ox + (u + w / 2) * s.k;
+        let best = ends[1]; for (let j = ends[1]; j <= ends[2]; j++) if (Math.abs(X[j] - cx) < Math.abs(X[best] - cx)) best = j;
+        h.style.left = `${cx - W - w * s.k / 2}px`; h.style.top = `${Y[best] - 5}px`; h.style.width = `${w * s.k}px`;
+      });
+    };
+    const mix = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
+    const css = (c) => `rgb(${c.join(" ")})`;
+    const cordAt = (left, tip, cord) => {
+      const out = narrow() ? 10 : 15, inn = narrow() ? 5.5 : 9, C = 10, last = Math.floor(tip);
+      ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, 0); ctx.clearRect(left, 0, W, H); ctx.lineJoin = "round";
+      const trace = (a, b, o = 0) => { ctx.beginPath(); ctx.moveTo(X[a] - o, Y[a] - o); for (let j = a + 1; j <= b; j++) ctx.lineTo(X[j] - o, Y[j] - o); ctx.stroke(); };
+      // Short pieces in order, so the cord passes over itself like a real one.
+      for (let a = 0; a < last; a += C) {
+        const b = Math.min(last, a + C);
+        if ((X[a] < left - 40 && X[b] < left - 40) || (X[a] > left + W + 40 && X[b] > left + W + 40)) continue;
+        ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(Math.max(0, a - 1), Math.min(last, b + 1));
+        ctx.lineCap = "round"; ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(Math.max(0, a - 3), Math.min(last, b + 1));
+      }
+    };
+    const draw = (dt) => {
+      const left = reel.scrollLeft, p = clampN(left / W, 0, N - 1), i = Math.min(N - 2, Math.floor(p)), f = p - i;
+      const goal = lerp(ends[i + 1], ends[i + 2], f);
+      len += (goal - len) * (dt ? 1 - Math.exp(-dt * 4.6) : 1); if (Math.abs(goal - len) < 0.15) len = goal;
+      const q = clampN((f - 0.25) / 0.5, 0, 1), t = q * q * (3 - 2 * q), A = stops[i], B = stops[i + 1];
+      const fg = t < 0.5 ? A.fg : B.fg;
+      el.style.setProperty("--bg", css(mix(A.bg, B.bg, t))); el.style.setProperty("--fg", css(fg));
+      cordAt(left, len, css(mix(A.cord, B.cord, t)));
+
+      const speed = dt ? (p - lastP) / dt : 0; lastP = p;
+      if (dt) { swingV += (-swing * 90 - swingV * 5 + clampN(speed, -4, 4) * 260) * dt; swing = clampN(swing + swingV * dt, -24, 24); } else swing = swingV = 0;
+      hung.forEach((h, n) => {
+        const seen = len > lerp(ends[1], ends[2], 0.42 + n * 0.12);
+        h.classList.toggle("in", seen); h.style.rotate = `${[-2.5, 2, -1.5, 3][n] + swing * (0.7 + n * 0.16)}deg`;
+      });
+      unders.forEach((u, n) => { u.style.transform = `translateX(${(n - p) * W}px)`; fills[n].classList.toggle("in", len > lerp(ends[n], ends[n + 1], 0.72)); });
+      words.forEach((w, n) => {
+        const off = n - p; w.style.transform = `translateX(${off * W}px)`; w.style.visibility = Math.abs(off) < 1 ? "visible" : "hidden";
+        const c = w.querySelector(".copy2"); if (c) { c.style.opacity = clampN(1.25 - Math.abs(off) * 2.5, 0, 1); c.style.translate = `${off * -W * 0.3}px 0`; }
+      });
+
+      const tip = clampN(Math.floor(len), 0, X.length - 1), bw = bug.offsetWidth, bh = bug.offsetHeight;
+      const tx = clampN(X[tip] - left - turn * bw * 0.36, bw * 0.5 + 2, W - bw * 0.5 - 2), ty = clampN(Y[tip] - bh * 0.06, bh / 2, H - bh / 2);
+      const dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 60) : 1;
+      fx += dx * e; fy += dy * e;
+      const ahead = goal - len; if (Math.abs(ahead) > 6) dir = ahead > 0 ? -1 : 1; else if (len === goal) dir = -1;
+      turn += (dir - turn) * (dt ? Math.min(1, dt * 12) : 1);
+      const moving = len !== goal || Math.hypot(dx, dy) > 0.4 || Math.abs(dir - turn) > 0.01 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3;
+      bug.classList.toggle("air", len !== goal);
+      bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.12, -14, 14)}deg)`; flip.style.transform = `scaleX(${turn})`;
+      mini.classList.toggle("in", p > 0.55);
+      rule.style.transform = `scaleX(${(p + 0.5) / N})`;
+      const now = Math.round(p);
+      if (now !== on) { on = now; tabs.forEach((b, n) => b.setAttribute("aria-current", n === now ? "step" : "false")); }
+      return moving;
+    };
+    const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = draw(still.matches ? 0 : Math.max(dt, 0.001)) && active ? requestAnimationFrame(step) : 0; };
+    const run = () => { if (!raf && active) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    reel.addEventListener("scroll", run, { passive: true });
+    sideways(reel, tabs, N, () => W, () => on);
+    const viewSize = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; run(); } });
+    viewSize.observe(reel);
+    return {
+      el,
+      show() { active = true; build(); reel.scrollLeft = 0; len = 0; lastP = 0; fx = -80; fy = H * 0.4; on = -1; run(); },
+      hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
+    };
+  }
+
   /* ---------- Switcher ---------- */
   const mount = () => {
     const now = document.querySelector("#app > header");
     if (!now || !data) { requestAnimationFrame(mount); return; }
-    const views = { journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
+    const views = { journey2: journey2(data.site), journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
     for (const v of Object.values(views)) { v.el.hidden = true; now.before(v.el); }
     const bar = document.createElement("nav");
     bar.className = "switch"; bar.setAttribute("aria-label", "Versões do topo");
-    bar.innerHTML = [["now", "Atual"], ["journey", "Jornada"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+    bar.innerHTML = [["now", "Atual"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
     document.body.append(bar);
     let current = null;
     const pick = (id) => {
@@ -567,11 +726,12 @@
       now.hidden = id !== "now";
       for (const [k, v] of Object.entries(views)) v.el.hidden = k !== id;
       bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === id));
+      const chip = bar.querySelector(`[data-v="${id}"]`); bar.scrollLeft = chip.offsetLeft - (bar.clientWidth - chip.offsetWidth) / 2;
       store.set(id); scrollTo(0, 0); views[id]?.show(); pageScroll?.refresh();
     };
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.v); });
     const saved = store.get();
-    pick(saved === "now" || views[saved] ? saved : "journey");
+    pick(saved === "now" || views[saved] ? saved : "journey2");
   };
   mount();
 }
