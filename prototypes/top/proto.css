@@ -197,6 +197,35 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
 .tl .line-nav { bottom: 8px; }
 .tl .line-nav button { padding: 0; }
 
+/* Timeline hover */
+.tl .line-nav button { position: relative; transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.7, 0.45, 1); }
+.tl .line-nav button:active { transform: scale(0.93); }
+.slab { position: absolute; left: 0; top: 5px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 11%, transparent); transition: transform 0.42s cubic-bezier(0.3, 1.45, 0.4, 1); }
+.peek { position: absolute; bottom: 52px; left: 0; width: 164px; margin-left: -82px; pointer-events: none; opacity: 0; transform: translateY(14px) scale(0.72); transform-origin: 50% 100%; transition: opacity 0.14s, transform 0.36s cubic-bezier(0.3, 1.6, 0.4, 1), left 0.36s cubic-bezier(0.3, 1.3, 0.4, 1); }
+.peek.on { opacity: 1; transform: none; }
+.peek div { display: none; position: relative; padding: 4px; border-radius: 14px; background: #fff; color: #17191b; box-shadow: 0 0 0 1.5px #17191b, 0 14px 28px rgb(0 0 0 / 26%); }
+.peek div.on { display: block; }
+.peek svg { display: block; width: 100%; border-radius: 10px; }
+.peek b { display: block; padding: 4px 0 3px; text-align: center; font-size: 14px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.peek .run { stroke-dasharray: 1 1; }
+.peek.on .on .run { animation: run-in 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes run-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ghost { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; transition: opacity 0.12s; }
+.ghost.on { opacity: 1; }
+.ghost svg { position: absolute; left: -21px; top: -22px; transform: scale(0.5); transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.4, 1); }
+.ghost.on svg { transform: none; }
+.ghost path { fill: var(--bg); stroke: var(--fg); }
+.ghost span { position: absolute; left: 0; bottom: 28px; padding: 5px 10px; margin-left: 0; transform: translateX(-50%); border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 600; white-space: nowrap; line-height: 1.2; }
+.ghost.next svg { display: none; }
+.hint:has(+ .ghost.next.on) { opacity: 0; }
+.ghost.next span { left: -48px; bottom: auto; top: 41px; transform: translateX(-100%); }
+.tl .hung { transition: scale 0.4s cubic-bezier(0.3, 1.8, 0.4, 1); }
+.tl .hung.hover { scale: 1.16; z-index: 3; }
+.hot { transform-box: fill-box; transform-origin: center; transition: transform 0.5s cubic-bezier(0.3, 1.8, 0.4, 1); }
+.hot.pop.hover { transform: scale(1.16); }
+.hot.spin.hover { transform: rotate(90deg) scale(1.12); }
+.hot.wag.hover { transform: rotate(-9deg) scale(1.1); }
+
 @media (max-width: 800px) {
   .switch { width: max-content; max-width: calc(100% - 24px); }
   .switch button { flex: none; padding: 0 13px; font-size: 13px; }
@@ -249,5 +278,6 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly .wings, .fly .note { animation: none !important; }
-  .ink .fill > *, .trip2 .fill, .hung, .mini, .stk > *, .bubble, .fly .hat { transition: none; }
+  .ink .fill > *, .trip2 .fill, .hung, .hot, .slab, .peek, .ghost svg, .mini, .stk > *, .bubble, .fly .hat { transition: none; }
+  .peek .run { animation: none !important; }
 }

@@ -728,19 +728,23 @@
         ink: "C 8 94 -14 8 10 12 C 50 26 110 26 146 12 C 172 6 146 94 178 94", art: [["loko2", 8, 48], ["haha", 53, 38], ["mush", 86, 31], ["loko1", 109, 44]] },
       { tab: "UX", year: 2016, bg: CYAN, fg: INK, cord: WHITE, title: "years of UX design", text: "People-centred, from first sketch to shipped screen.", todo: "Sample year. Add your first design job", start: -8,
         ink: "L 32 94 L 32 6 L 14 24 L 32 6 L 32 94 L 84 94 C 104 94 111 72 111 50 C 111 26 103 6 84 6 C 65 6 57 26 57 50 C 57 72 64 94 84 94 L 178 94",
-        fill: `<path d="M137 25h10v13h13v10h-13v13h-10v-13h-13v-10h13z" fill="${PINK}" stroke="#17191b" stroke-width="1.700" stroke-linejoin="round"/>` },
+        fill: `<path class="hot spin" d="M137 25h10v13h13v10h-13v13h-10v-13h-13v-10h13z" fill="${PINK}" stroke="#17191b" stroke-width="1.700" stroke-linejoin="round"/>` },
       { tab: "Fintech", year: 2019, bg: PALE, fg: INK, cord: CYAN, title: "Mostly fintech, plus two more", text: "Cards, accounts, charts that have to make sense.", todo: "Sample year. Add companies and products", start: -8,
         ink: `L 80 94 L 80 42 L 2 42 L 2 94 L 80 94 ${bar(92, 107, 72)}${bar(114, 129, 52)}${bar(136, 151, 24)}L 178 94`,
-        fill: `<rect x="2" y="42" width="78" height="52" rx="5" fill="#17191b"/><rect x="10" y="53" width="13" height="10" rx="2" fill="${PINK}"/><path d="M10 58h13M16.500 53v10" stroke="#17191b" stroke-width=".7"/><g fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"><path d="M62 53q3 4 0 8M66 51q5 6 0 12M70 49q7 8 0 16"/></g><g fill="#fff">${[10, 25, 40, 55].map((x) => [0, 3, 6, 9].map((d) => `<circle cx="${x + d + 1}" cy="74" r="1"/>`).join("")).join("")}</g><rect x="10" y="82" width="24" height="2.600" rx="1.300" fill="#75fbfd"/><path fill="#17191b" d="M92 72h15v22H92zM114 52h15v42h-15z"/><path fill="${PINK}" d="M136 24h15v70h-15z"/>` },
+        fill: `<rect x="2" y="42" width="78" height="52" rx="5" fill="#17191b"/><g class="hot pop"><rect x="10" y="53" width="13" height="10" rx="2" fill="${PINK}"/><path d="M10 58h13M16.500 53v10" stroke="#17191b" stroke-width=".7"/></g><g class="hot pop" fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"><path d="M62 53q3 4 0 8M66 51q5 6 0 12M70 49q7 8 0 16"/></g><g fill="#fff">${[10, 25, 40, 55].map((x) => [0, 3, 6, 9].map((d) => `<circle cx="${x + d + 1}" cy="74" r="1"/>`).join("")).join("")}</g><rect x="10" y="82" width="24" height="2.600" rx="1.300" fill="#75fbfd"/><path fill="#17191b" d="M92 72h15v22H92zM114 52h15v42h-15z"/><path fill="${PINK}" d="M136 24h15v70h-15z"/>` },
       { tab: "Proto", year: 2023, bg: INK, fg: PALE, cord: CYAN, title: "Native apps and enterprise software", text: "No. 1 at prototyping and problem solving.", todo: "Sample year. Add a prototype you are proud of", start: -8,
         ink: "L 50 94 L 50 2 L 6 2 L 6 94 L 156 94 L 156 22 L 62 22 L 62 94 L 178 94",
-        fill: `<rect x="6" y="2" width="44" height="92" rx="5" fill="#fff"/><rect x="21" y="7" width="14" height="3" rx="1.500" fill="#17191b"/><rect x="11" y="15" width="34" height="27" rx="3.500" fill="#75fbfd"/><image href="art/fly.webp" x="13" y="17" width="30" height="22"/><rect x="11" y="47" width="22" height="3.400" rx="1.700" fill="#17191b"/><rect x="11" y="53" width="32" height="2.200" rx="1.100" fill="#c9cfd0"/><rect x="11" y="57.500" width="26" height="2.200" rx="1.100" fill="#c9cfd0"/><rect x="11" y="76" width="34" height="9.500" rx="4.750" fill="${PINK}"/><path d="M23 80.700h10" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>
+        fill: `<rect x="6" y="2" width="44" height="92" rx="5" fill="#fff"/><rect x="21" y="7" width="14" height="3" rx="1.500" fill="#17191b"/><rect x="11" y="15" width="34" height="27" rx="3.500" fill="#75fbfd"/><image class="hot wag" href="art/fly.webp" x="13" y="17" width="30" height="22"/><rect x="11" y="47" width="22" height="3.400" rx="1.700" fill="#17191b"/><rect x="11" y="53" width="32" height="2.200" rx="1.100" fill="#c9cfd0"/><rect x="11" y="57.500" width="26" height="2.200" rx="1.100" fill="#c9cfd0"/><g class="hot pop"><rect x="11" y="76" width="34" height="9.500" rx="4.750" fill="${PINK}"/><path d="M23 80.700h10" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></g>
           <g transform="translate(.62 2.54) scale(.959 .973)"><rect x="64" y="20" width="98" height="74" rx="5" fill="#fff"/><path d="M64 33h98" stroke="#dfe4e4"/><g fill="#c9cfd0"><circle cx="71" cy="27.500" r="1.500"/><circle cx="76" cy="27.500" r="1.500"/><circle cx="81" cy="27.500" r="1.500"/></g><rect x="70" y="39" width="20" height="6" rx="2" fill="#75fbfd"/><g fill="#dfe4e4"><rect x="70" y="50" width="17" height="2.400" rx="1.200"/><rect x="70" y="57" width="14" height="2.400" rx="1.200"/><rect x="70" y="64" width="18" height="2.400" rx="1.200"/><rect x="70" y="71" width="12" height="2.400" rx="1.200"/></g><rect x="97" y="39" width="26" height="4" rx="2" fill="#17191b"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47V86H97z" fill="#ffdbe4"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47" fill="none" stroke="${PINK}" stroke-width="2.200" stroke-linecap="round"/></g>` },
       { tab: "Now", year: 2026, bg: CYAN, fg: INK, cord: WHITE, title: "Three reviews, and still drawing", text: "Selection 2026 is right below.", start: -8,
         ink: `${star.map((s) => `L ${s}`).join(" ")} L 178 94`,
-        fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
+        fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text class="hot pop" x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
     ];
     const N = stops.length, digits = "0123456789".split("").concat("0").map((d) => `<i>${d}</i>`).join("");
+    const ratio = { loko2: 0.713, haha: 1.4, mush: 1, loko1: 0.713 };
+    const mini3 = (s, i) => `<svg viewBox="-14 -4 208 106" style="background:${`rgb(${s.bg.join(" ")})`}">${i ? s.fill || "" : '<image href="art/fly.webp" x="42" y="6" width="100" height="73"/>'}
+      ${["#17191b", `rgb(${s.cord.join(" ")})`].map((c, n) => `<path class="run" pathLength="1" d="M ${i ? s.start : -14} 94 ${s.ink}" fill="none" stroke="${c}" stroke-width="${n ? 4.5 : 8}" stroke-linejoin="round"/>`).join("")}
+      ${(s.art || []).map(([n, x, w]) => `<image href="art/${n}.webp" x="${x}" y="17" width="${w}" height="${w * ratio[n]}"/>`).join("")}</svg>`;
     el.innerHTML = `
       <div class="view">
         ${stops.map((s) => `<svg class="lay under" aria-hidden="true"><g class="fill">${s.fill || ""}</g></svg>`).join("")}
@@ -750,19 +754,24 @@
           ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>${s.todo ? `<p class="todo2">${T(s.todo)}</p>` : ""}</div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name)}</h1>`}</section>`).join("")}
         <div class="fly air" aria-hidden="true"><span class="flip"><img src="art/fly-body.webp" alt=""><img src="art/fly-wings.webp" class="wings" alt=""><img src="art/fly-hat.webp" class="hat" alt=""></span></div>
         <div class="year" aria-hidden="true">${`<span><b>${digits}</b></span>`.repeat(4)}</div><span class="hint" aria-hidden="true">Drag the arrow</span>
+        <div class="ghost" aria-hidden="true"><svg viewBox="-20 -30 56 60" width="42" height="45"><path d="M30 0-14-25-6 0-14 25z" stroke-width="5" stroke-linejoin="round"/></svg><span></span></div>
       </div>
       <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
       <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
       <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
-      <nav class="line-nav" aria-label="Timeline stops">${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
+      <nav class="line-nav" aria-label="Timeline stops"><span class="slab"></span><div class="peek" aria-hidden="true">${stops.map((s, i) => `<div>${mini3(s, i)}<b>${s.year}</b></div>`).join("")}</div>${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
     wireContact(el);
     const $$ = (q) => [...el.querySelectorAll(q)], one = (q) => el.querySelector(q);
     const reel = one(".reel"), canvas = one("canvas"), ctx = canvas.getContext("2d"), handle = one(".grip-a"), pill = one(".year"), hint = one(".hint");
     const bug = one(".fly"), flip = one(".flip"), mini = one(".mini"), wheels = $$(".year b");
     const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
+    const ghost = one(".ghost"), ghostText = one(".ghost span"), slab = one(".slab"), peek = one(".peek"), hots = $$(".under .hot");
     const STEP = 5;
-    let W = 0, H = 0, ground = 0, restX = 0, X = [], Y = [], ends = [0], joints = [0], len = 0, ang = 0, fx = 0, fy = 0, swing = 0, swingV = 0, lastP = 0, ping = 1, near = 0;
-    let raf = 0, last = 0, active = false, on = -1, dpr = 1, touched = false, pull = null;
+    // The mouse over the scene, and the spot on the cord it is pulling.
+    let mouse = null, lean = 0, leanTo = 0, bandDir = 0, onArrow = false;
+    const pluck = { x: 0, y: 0, dx: 0, dy: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false };
+    let W = 0, H = 0, ground = 0, restX = 0, X = [], Y = [], ends = [0], joints = [0], len = 0, ang = 0, fx = 0, fy = 0, swing = 0, swingV = 0, lastP = 0, ping = 1, near = 0, grow = 0, growV = 0;
+    let raf = 0, last = 0, active = false, on = -1, dpr = 1, touched = false, pull = null, home = () => {};
 
     const build = () => {
       W = reel.clientWidth; H = reel.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
@@ -819,10 +828,10 @@
         const span = stops[i + 1].year - stops[i].year, per = span === 1 ? 12 : span === 2 ? 8 : 4, count = span * per;
         for (let q = i ? 1 : 0; q <= count; q++) {
           const sx = i * W + restX + (q / count) * W - left; if (sx < -30 || sx > W + 30) continue;
-          const major = q % per === 0, d = (sx - ax) / 60, lift = Math.exp(-d * d);
-          ctx.strokeStyle = css(fg, major ? 0.95 : 0.38 + lift * 0.5); ctx.lineWidth = major ? 2.5 : 1.5;
+          const major = q % per === 0, d = (sx - ax) / 60, m = mouse && bandDir ? (sx - mouse.x) / 46 : 9, lift = Math.max(Math.exp(-d * d), 1.5 * Math.exp(-m * m));
+          ctx.strokeStyle = css(fg, major ? 0.95 : Math.min(1, 0.38 + lift * 0.5)); ctx.lineWidth = major ? 2.5 : 1.5;
           ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + (major ? 13 : 7) + lift * 9); ctx.stroke();
-          if (major && Math.abs(sx - ax) > 62) { ctx.fillStyle = css(fg, 0.75); ctx.fillText(stops[i].year + q / per, sx, y0 + 20); }
+          if (major && Math.abs(sx - ax) > 62) { ctx.fillStyle = css(fg, 0.75); ctx.fillText(stops[i].year + q / per, sx, y0 + 20 + (m < 3 && m > -3 ? 9 * Math.exp(-m * m) : 0)); }
         }
       }
       // Before the first date the ruler simply starts.
@@ -830,7 +839,19 @@
       // While it draws, the arrow stays tied to its date.
       if (ground - ay > 14) { ctx.strokeStyle = css(fg, 0.6); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(ax, ay + 24); ctx.lineTo(ax, y0 + 16); ctx.stroke(); ctx.setLineDash([]); }
 
-      const trace = (a, b) => { ctx.beginPath(); ctx.moveTo(X[a] - left, Y[a]); for (let j = a + 1; j <= b; j++) ctx.lineTo(X[j] - left, Y[j]); ctx.stroke(); };
+      const bent = Math.hypot(pluck.dx, pluck.dy) > 0.15, reach = small ? 50 : 78;
+      const trace = (a, b) => {
+        ctx.beginPath();
+        for (let j = a; j <= b; j++) {
+          let x = X[j], y = Y[j];
+          if (bent) {
+            const d = ((x - pluck.x) ** 2 + (y - pluck.y) ** 2) / reach ** 2;
+            if (d < 6) { const w = Math.exp(-d * 1.6) * Math.min(1, (tip - j) / 14); x += pluck.dx * w; y += pluck.dy * w; }
+          }
+          if (j === a) ctx.moveTo(x - left, y); else ctx.lineTo(x - left, y);
+        }
+        ctx.stroke();
+      };
       for (let a = 0; a < tip; a += 50) {
         const b = Math.min(tip, a + 50);
         if (Math.max(X[a], X[b]) < left - 300 || Math.min(X[a], X[b]) > left + W + 300) continue;
@@ -839,13 +860,23 @@
       }
       if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 3 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 26 + ping * 56, 0, 7); ctx.stroke(); }
       // The arrowhead.
-      const z = (small ? 0.72 : 1.12) * (1 + near * 0.12);
+      const z = (small ? 0.72 : 1.12) * (1 + grow * 0.2);
       ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(z, z); ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-14, -25); ctx.lineTo(-6, 0); ctx.lineTo(-14, 25); ctx.closePath();
       ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = 11; ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 4.5; ctx.stroke(); ctx.fill();
       ctx.restore();
     };
+    const feel = (dt) => {
+      if (!dt) { grow = near; lean = 0; pluck.dx = pluck.dy = 0; return false; }
+      growV += ((near - grow) * 380 - growV * 17) * dt; grow += growV * dt;
+      lean += (leanTo - lean) * (1 - Math.exp(-dt * 11));
+      // Tight while the mouse holds the cord, loose once it slips off: that is the twang.
+      const k = pluck.held ? 900 : 620, c = pluck.held ? 42 : 7;
+      for (const a of ["x", "y"]) { const d = `d${a}`, v = `v${a}`; pluck[v] += ((pluck.held ? pluck[`t${a}`] : 0) - pluck[d]) * k * dt - pluck[v] * c * dt; pluck[d] = clampN(pluck[d] + pluck[v] * dt, -34, 34); }
+      return Math.abs(near - grow) > 0.004 || Math.abs(growV) > 0.02 || Math.abs(leanTo - lean) > 0.1 || Math.hypot(pluck.vx, pluck.vy) > 2 || (!pluck.held && Math.hypot(pluck.dx, pluck.dy) > 0.15);
+    };
     const draw = (dt, now) => {
+      const alive = feel(dt);
       if (pull) {
         const over = Math.sign(pull.d) * Math.max(0, Math.abs(pull.d) - 24);
         pull.pos = clampN(pull.pos + clampN(over, -140, 140) * 9 * (W / 1200) * (dt || 0.016), 0, (N - 1) * W); reel.scrollLeft = pull.pos;
@@ -862,7 +893,7 @@
       const turn = Math.atan2(Math.sin(want - ang), Math.cos(want - ang)); ang += turn * (dt ? 1 - Math.exp(-dt * 24) : 1);
       // Until someone touches it, the arrow nudges forward now and then.
       const idle = !touched && !still.matches && len === goal, nudge = idle ? Math.max(0, Math.sin(now / 260)) * 9 * (now % 3268 < 1634 ? 1 : 0) : 0;
-      const pad = small ? 26 : 40, ax = clampN(lerp(X[j], X[j + 1], part) - left, pad, W - pad) + nudge + (pull ? clampN(pull.d * 0.35, -30, 30) : 0), ay = lerp(Y[j], Y[j + 1], part);
+      const pad = small ? 26 : 40, ax = clampN(lerp(X[j], X[j + 1], part) - left, pad, W - pad) + nudge + (pull ? clampN(pull.d * 0.35, -30, 30) : 0) + lean, ay = lerp(Y[j], Y[j + 1], part);
       paint(left, css(mix(A.cord, B.cord, t)), fg, ax, ay);
       handle.style.transform = `translate(${ax - 36}px, ${ay - 36}px)`;
 
@@ -888,11 +919,11 @@
       // The fly rides on the shaft and lags when the arrow bolts.
       const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 14 : 20), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 44 : 68), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
       fx += dx * e; fy += dy * e;
-      const settled = len === goal, moving = !settled || pull || ping < 1 || Math.hypot(dx, dy) > 0.4 || Math.abs(turn) > 0.004 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3 || idle;
-      bug.classList.toggle("air", !settled); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
+      const settled = len === goal, moving = !settled || pull || alive || ping < 1 || Math.hypot(dx, dy) > 0.4 || Math.abs(turn) > 0.004 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3 || idle;
+      bug.classList.toggle("air", !settled || onArrow); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
       mini.classList.toggle("in", p > 0.55); hint.classList.toggle("off", touched || p > 0.02);
       const stop = Math.round(p);
-      if (stop !== on) { on = stop; tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
+      if (stop !== on) { on = stop; if (!peek.classList.contains("on")) home(); tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
       return moving;
     };
     const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = (draw(still.matches ? 0 : Math.max(dt, 0.001), now) || pull) && active ? requestAnimationFrame(step) : 0; };
@@ -948,14 +979,73 @@
     });
     const release = () => { if (!pull) return; const d = pull.d; pull = null; near = 0; settle(Math.abs(d) < 8 ? 0 : Math.sign(d)); run(); };
     handle.addEventListener("pointerup", release); handle.addEventListener("pointercancel", release);
-    handle.addEventListener("pointerenter", () => { near = 1; run(); }); handle.addEventListener("pointerleave", () => { if (!pull) near = 0; run(); });
+    handle.addEventListener("pointerenter", () => { near = 1; onArrow = true; run(); }); handle.addEventListener("pointerleave", () => { onArrow = false; if (!pull) near = 0; run(); });
 
-    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; run(); };
+    /* Hover. The scene sits under the scroller, so hits are measured rather than caught. */
+    const inside = (node, x, y, g = 0) => { const b = node.getBoundingClientRect(); return b.width && x > b.left - g && x < b.right + g && y > b.top - g && y < b.bottom + g; };
+    const lift = (dir, x) => {
+      bandDir = dir; ghost.classList.toggle("on", Boolean(dir)); reel.style.cursor = dir ? "pointer" : ""; leanTo = dir * 9;
+      if (!dir) return;
+      const s = stops[on + dir]; ghostText.textContent = `${s.year} ${s.tab}`;
+      ghost.classList.toggle("next", dir > 0);
+      // The next stop is named beside the year tag, clear of the arrow and the fly.
+      ghost.style.transform = `translate(${dir > 0 ? restX : x}px, ${ground}px)`; ghost.firstElementChild.style.scale = `${dir} 1`;
+      ghostText.style.translate = dir > 0 ? "" : `${clampN(x, 58, W - 58) - x}px 0`;
+    };
+    const leave = () => { mouse = null; pluck.held = false; lift(0); hung.concat(hots).forEach((n) => n.classList.remove("hover")); run(); };
+    reel.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || e.buttons) { if (mouse) leave(); return; }
+      const b = reel.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, was = mouse, left = reel.scrollLeft;
+      mouse = { x, y };
+      // Which drawing is under the mouse?
+      let hit = null;
+      if (on === 1) hit = [...hung].reverse().find((n) => n.classList.contains("in") && inside(n, e.clientX, e.clientY)) || null;
+      else hit = hots.find((n) => n.closest(".fill") === fills[on] && inside(n, e.clientX, e.clientY, 6)) || null;
+      hung.concat(hots).forEach((n) => { if (n === hit && !n.classList.contains("hover") && on === 1 && was) swingV += clampN((x - was.x) * 14, -160, 160); n.classList.toggle("hover", n === hit); });
+      // Near the axis, a click travels one stop towards the mouse.
+      const rest = restX + on * W - left, dir = !hit && y > ground - 24 && y < ground + 62 && len === lenAt(clampN(left / W, 0, N - 1)) ? Math.sign(x - rest) : 0;
+      lift(dir && stops[on + dir] ? dir : 0, x);
+      if (!still.matches && !hit) {
+        let best = -1, near2 = (pluck.held ? 32 : 17) ** 2;
+        for (let j = 0, tip = Math.floor(len) - 14; j < tip; j++) { const q = (X[j] - left - x) ** 2 + (Y[j] - y) ** 2; if (q < near2) { near2 = q; best = j; } }
+        if (best >= 0) {
+          if (Math.hypot(X[best] - pluck.x, Y[best] - pluck.y) > 70 && Math.hypot(pluck.dx, pluck.dy) > 3) pluck.held = false;
+          else Object.assign(pluck, { held: true, x: X[best], y: Y[best], tx: x + left - X[best], ty: y - Y[best] });
+        } else pluck.held = false;
+      } else pluck.held = false;
+      run();
+    });
+    reel.addEventListener("pointerleave", leave);
+    let press = null;
+    reel.addEventListener("pointerdown", (e) => { press = e.button ? null : { x: e.clientX, dir: bandDir, at: on }; });
+    reel.addEventListener("click", (e) => { if (press?.dir && Math.abs(e.clientX - press.x) < 5) { lift(0); hold(); go(press.at + press.dir); } press = null; });
+
+    // The names: a slab slides under them and a small drawing of the stop pops up.
+    const nav = one(".line-nav"), cards = [...peek.children];
+    const slide = (n, open) => {
+      const b = tabs[n]; if (!b.offsetWidth) return;
+      slab.style.width = `${Math.min(b.offsetWidth, 112)}px`; slab.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - Math.min(b.offsetWidth, 112) / 2}px)`;
+      const c = clampN(b.offsetLeft + b.offsetWidth / 2, 90 - nav.offsetLeft, W - 90 - nav.offsetLeft);
+      if (!peek.classList.contains("on")) { peek.style.transition = "none"; peek.style.left = `${c}px`; void peek.offsetWidth; peek.style.transition = ""; } else peek.style.left = `${c}px`;
+      peek.classList.toggle("on", open); leanTo = open ? Math.sign(n - on) * 12 : 0;
+      if (open) cards.forEach((d, q) => d.classList.toggle("on", q === n));
+      run();
+    };
+    home = () => slide(Math.max(0, on), false);
+    tabs.forEach((b, n) => {
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") slide(n, true); });
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) slide(n, true); });
+      b.addEventListener("blur", () => home());
+      b.addEventListener("click", () => { peek.classList.remove("on"); leanTo = 0; });
+    });
+    nav.addEventListener("pointerleave", () => home());
+
+    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; home(); run(); };
     const size = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) refit(); });
     size.observe(reel);
     return {
       el,
-      show() { active = true; touched = false; build(); reel.scrollLeft = 0; len = 0; ang = 0; lastP = 0; fx = -80; fy = ground - 60; on = -1; run(); },
+      show() { active = true; touched = false; build(); reel.scrollLeft = 0; len = 0; ang = 0; lastP = 0; fx = -80; fy = ground - 60; on = -1; leave(); run(); },
       hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
     };
   }
