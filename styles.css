@@ -1154,9 +1154,11 @@ html.avatar-fanning { overflow-x: clip; }
 }
 
 @media (max-width: 800px) {
-  #app { padding: 16px; gap: 16px; }
+  /* The page scrollbar takes 16px on the right; leave a clear gap before it. */
+  #app { padding: 16px 28px 16px 16px; gap: 16px; }
   .identity h1 { font-size: 22px; }
-  .avatar { --fan: 0.34; }
+  /* The portrait matches the text's height, but always leaves room for the name and the button beside it. */
+  .avatar { --fan: 0.34; max-width: calc(100vw - 194px); max-height: calc(100vw - 194px); }
   .tagline { font-size: 14px; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .workspace { flex-direction: column; }

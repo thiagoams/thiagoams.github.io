@@ -156,6 +156,11 @@
   .line-nav button { font-size: 13px; }
   .mini { left: 20px; }
 }
+@media (max-width: 350px) {
+  .tl .line-nav { left: 6px; right: 6px; }
+  .line-nav button { font-size: 11.5px; }
+  .mini { left: 16px; font-size: 14px; }
+}
 @media (min-width: 540px) and (max-width: 800px) {
   .trip2 h1 { font-size: 15.4cqw; white-space: nowrap; bottom: 104px; }
   .tl h1 { font-size: 13.5cqw; top: 158px; bottom: auto; }
