@@ -4,7 +4,7 @@
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const narrow = () => innerWidth <= 800;
-  const store = { get: () => { try { return localStorage.topo5; } catch { return null; } }, set: (v) => { try { localStorage.topo5 = v; } catch {} } };
+  const store = { get: () => { try { return localStorage.topo6; } catch { return null; } }, set: (v) => { try { localStorage.topo6 = v; } catch {} } };
 
   const contactHtml = (email) => `<button class="contact" type="button" data-email="${email}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${email}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>`;
 
@@ -710,8 +710,8 @@
   }
 
   /* ---------- F. Timeline: a ruled axis whose arrow you push through the years ---------- */
-  function timeline(site) {
-    const el = document.createElement("header");
+  function timeline(site, deck = false) {
+    const el = document.createElement(deck ? "div" : "header");
     el.className = "top trip2 tl";
     const T = escapeHtml, NS = "http://www.w3.org/2000/svg";
     const INK = [23, 25, 27], PALE = [240, 243, 243], CYAN = [117, 251, 253], WHITE = [255, 255, 255], PINK = "#ec537a";
@@ -743,7 +743,7 @@
     // What hangs on the line while the top is closed. Each piece opens its page below.
     const PAINTING = "artwork/img20260408_12033769", FLY = "artwork/IMG_1285", TEXT = "writing/i-guess-you-need-to-start-somehow";
     const pic = (n) => `<img src="art/${n}.webp" alt="">`;
-    const pegs = [
+    const pegs = deck ? [] : [
       { page: PAINTING, name: "Artwork: painted fly", html: pic("loko2"), w: 146, h: 104, tilt: -2.5 },
       { page: FLY, name: "Comic: It's not easy being a fly", kind: "strip", html: pic("comic1"), w: 142, h: 130, tilt: 2 },
       { page: PAINTING, name: "Artwork: laughing fly", html: pic("haha"), w: 112, h: 157, tilt: -1.5 },
@@ -763,9 +763,9 @@
         <div class="year" aria-hidden="true">${`<span><b>${digits}</b></span>`.repeat(4)}</div><span class="hint" aria-hidden="true">Drag the arrow</span>
         <div class="ghost" aria-hidden="true"><svg viewBox="-16 -16 36 32" width="36" height="32"><path d="M14 0-8-10-4.500 0-8 10z" stroke-width="3.500" stroke-linejoin="round"/></svg><span></span></div>
       </div>
-      <div class="line-hit" aria-hidden="true"></div>
+      ${deck ? "" : `<div class="line-hit" aria-hidden="true"></div>
       <div class="shut"><p>Designer who draws flies in caps.</p>
-        ${pegs.map((g) => `<button type="button" class="peg ${g.kind || ""}" aria-label="${T(g.name)}"><span>${g.html}</span></button>`).join("")}</div>
+        ${pegs.map((g) => `<button type="button" class="peg ${g.kind || ""}" aria-label="${T(g.name)}"><span>${g.html}</span></button>`).join("")}</div>`}
       <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
       <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
       <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
@@ -890,11 +890,94 @@
       return Math.abs(near - grow) > 0.004 || Math.abs(growV) > 0.02 || Math.abs(leanTo - lean) > 0.1 || Math.hypot(pluck.vx, pluck.vy) > 2 || (!pluck.held && Math.hypot(pluck.dx, pluck.dy) > 0.15);
     };
     /* Closed, the cord is a washing line whose end points at the button. Opening unrolls it into the axis. */
-    const M = 260, shutBox = one(".shut"), toggle = one(".fold"), pegEls = $$(".peg"), names = $$("h1 span"), hit = one(".line-hit"), lead = one(".lead");
+    const M = 260, shutBox = one(".shut") || document.createElement("i"), toggle = one(".fold"), pegEls = $$(".peg"), names = $$("h1 span"), hit = one(".line-hit") || document.createElement("i"), lead = one(".lead");
     const smooth = (v) => { v = clampN(v, 0, 1); return v * v * v * (v * (v * 6 - 15) + 10); };
     const fold = { k: 0, to: 0, Hc: 0, x: [], y: [], ox: [], oy: [], bg: PALE, fg: INK, cord: CYAN, ang: 0, hello: true, names: [], poke: 0, pokeV: 0, pokeTo: 0 };
     const resample = (xs, ys, from, to) => { const x = [], y = []; for (let q = 0; q < M; q++) { const v = lerp(from, to, q / (M - 1)), a = Math.floor(v), b = Math.min(to, a + 1); x.push(lerp(xs[a], xs[b], v - a)); y.push(lerp(ys[a], ys[b], v - a)); } return [x, y]; };
-    const buildShut = () => {
+    const rope = (k) => {
+      const P = { x: [], y: [] };
+      // The far end lets go first and the rest follows, like rope.
+      for (let q = 0; q < M; q++) { const u = q / (M - 1), w = smooth(k * 1.5 - 0.12 - 0.38 * (1 - u)); P.x.push(lerp(fold.x[q] + fold.poke * u ** 6 * (1 - k), fold.ox[q], w)); P.y.push(lerp(fold.y[q], fold.oy[q], w)); }
+      // Half way the two shapes disagree, so relax the corners the way slack rope would.
+      const slack = Math.round(11 * Math.sin(Math.PI * k));
+      if (slack) for (const axis of ["x", "y"]) {
+        const v = P[axis], sum = [0]; for (const n of v) sum.push(sum[sum.length - 1] + n);
+        P[axis] = v.map((_, q) => { const g = Math.min(slack, q, M - 1 - q); return (sum[q + g + 1] - sum[q - g]) / (2 * g + 1); });
+      }
+      return P;
+    };
+    const flyAt = (ax, ay) => { const small = narrow(), bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 35 : 48); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)"; };
+
+    /* The other closed state: the site's own header. Its portrait is a pile of cards, and the timeline is one more card in it:
+       the button deals it to the front, and opening stretches that card into the whole top. */
+    const host = deck ? document.createElement("header") : el, slot = document.createElement("div"), career = document.createElement("button"), card = document.createElement("span"), title = document.createElement("div");
+    let identity = null, avatar = null, bio = null, deal = null, wanted = false, onCareer = false;
+    if (deck) {
+      host.className = "deck"; slot.className = "slot"; host.append(slot, el, title);
+      title.className = "title"; title.setAttribute("aria-hidden", "true"); title.innerHTML = names.map((n) => `<span>${n.textContent}</span>`).join("");
+      career.type = "button"; career.className = "career"; career.setAttribute("aria-expanded", "false");
+      career.innerHTML = `<span>Career timeline</span>${toggle.querySelector("svg").outerHTML}`;
+      card.className = "deck-card"; card.append(document.createElement("canvas"));
+      toggle.firstElementChild.textContent = "Close timeline";
+    }
+    const DEAL = 520;
+    const dealTo = (front, rate = 1) => {
+      const at = Number(deal.currentTime) || 0;
+      if (still.matches) { deal.pause(); deal.currentTime = front ? DEAL : 0; return; }
+      if (front ? at >= DEAL : at <= 0) return;
+      deal.playbackRate = front ? rate : -1.15; deal.play();
+    };
+    const deckBuild = () => {
+      (narrow() ? slot : bio).append(career);
+      const s = fold.s = avatar.offsetWidth, h1 = one("h1"), small = narrow();
+      fold.Hc = slot.offsetHeight; fold.x = []; fold.y = [];
+      const probe = document.createElementNS(NS, "path"), u = (v) => v * s;
+      probe.setAttribute("d", `M -14 ${u(0.68)} L ${u(0.2)} ${u(0.68)} C ${u(0.64)} ${u(0.68)} ${u(0.68)} ${u(0.24)} ${u(0.43)} ${u(0.24)} C ${u(0.18)} ${u(0.24)} ${u(0.24)} ${u(0.68)} ${u(0.6)} ${u(0.68)} L ${u(0.78)} ${u(0.68)}`);
+      const total = probe.getTotalLength();
+      for (let q = 0; q < M; q++) { const pt = probe.getPointAtLength(total * q / (M - 1)); fold.x.push(pt.x); fold.y.push(pt.y); }
+      // The card shows exactly what the panel shows before it starts to grow, so the hand-over is invisible.
+      const face = card.firstChild; face.width = face.height = Math.max(1, Math.round(s * dpr));
+      const was = ang; ang = 0; ping = 1; paint(0, css(WHITE), INK, fold.x[M - 1], fold.y[M - 1], { x: fold.x, y: fold.y }, 0); ang = was;
+      face.getContext("2d").drawImage(canvas, 0, 0, face.width, face.height, 0, 0, face.width, face.height);
+      // Both names sit on a baseline; match the small one to the big one.
+      const own = bio.querySelector("h1"), text = own.firstChild, cut = text.length - names[1].textContent.length, box = host.getBoundingClientRect(), range = document.createRange();
+      const st = getComputedStyle(own), big = getComputedStyle(h1), fs = parseFloat(st.fontSize), FS = parseFloat(big.fontSize), base = (lh) => (lh - 1.21) / 2 + 0.96875;
+      const top = own.getBoundingClientRect().top - box.top + (base(parseFloat(st.lineHeight) / fs) - base(parseFloat(big.lineHeight) / FS)) * fs;
+      title.style.fontSize = `${FS}px`; title.style.lineHeight = big.lineHeight;
+      fold.names = names.map((n, q) => {
+        range.setStart(text, q ? cut : 0); range.setEnd(text, q ? text.length : cut);
+        return { s: fs / FS, x: range.getBoundingClientRect().left - box.left, y: top, X: h1.offsetLeft + n.offsetLeft, Y: h1.offsetTop + n.offsetTop };
+      });
+      fold.split = small;
+    };
+    const deckDraw = (dt) => {
+      const dir = Math.sign(fold.to - fold.k);
+      fold.k = dt ? clampN(fold.k + dir * dt / 0.9, 0, 1) : fold.to;
+      const k = fold.k, e = smooth(k), P = rope(k), t = smooth((k - 0.12) / 0.5), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.7) / 0.3, 0, 1);
+      el.style.setProperty("--bg", css(mix(CYAN, fold.bg, t))); el.style.setProperty("--fg", css(fg)); el.style.setProperty("--shown", shown);
+      const ax = P.x[M - 1], ay = P.y[M - 1]; ang = lerp(0, fold.ang, e);
+      paint(0, css(mix(WHITE, fold.cord, t)), fg, ax, ay, P, shown); flyAt(ax, ay);
+      // The card stretches sideways first and the rest of it catches up.
+      const right = lerp(fold.s, W, smooth(k / 0.78)), low = lerp(fold.s, H, smooth((k - 0.06) / 0.86)), round = lerp(26, 18, e) + 26 * Math.sin(Math.PI * k);
+      const mid = k > 0 && k < 1;
+      host.classList.toggle("mid", mid); avatar.style.visibility = k ? "hidden" : "";
+      host.style.height = k ? `${lerp(fold.Hc, H, smooth(k / 0.88))}px` : "";
+      el.style.clipPath = k === 1 ? "" : `inset(0 ${W - right}px ${H - low}px 0 round ${round}px)`; el.style.opacity = k ? 1 : 0;
+      bio.style.opacity = career.style.opacity = k ? clampN(1 - k * 4.5, 0, 1) : "";
+      const own = bio.querySelector("h1"), lent = mid && fold.hello;
+      own.style.visibility = lent ? "hidden" : ""; title.style.display = lent ? "block" : "none"; one("h1").style.visibility = k === 1 ? "" : "hidden"; lead.style.opacity = k === 1 ? "" : fold.hello ? shown : 0;
+      if (lent) {
+        title.style.letterSpacing = `${lerp(-0.03, -0.065, e)}em`;
+        fold.names.forEach((a, q) => { const two = fold.split, grow = two ? smooth((k - 0.3) / 0.7) : e, wx = two ? smooth((k - (q ? 0.1 : 0)) / 0.6) : e, wy = q && two ? smooth(k / 0.55) : e; title.children[q].style.transform = `translate(${lerp(a.x, a.X, wx)}px, ${lerp(a.y, a.Y, wy)}px) scale(${lerp(a.s, 1, grow)})`; });
+      }
+      if (k !== fold.to) return true;
+      if (k === 1) { el.style.setProperty("--shown", 1); pageScroll?.refresh(); last = performance.now(); return drawOpen(dt, last); }
+      if (!fold.hello) { fold.hello = true; atHello(); drawOpen(0, 0); return deckDraw(0); }
+      pageScroll?.refresh();
+      setTimeout(() => { if (!fold.to && !onCareer && !wanted) dealTo(false); }, dt ? 260 : 0);
+      return false;
+    };
+    const lineBuild = () => {
       const small = narrow(), Hc = fold.Hc = parseFloat(getComputedStyle(el).getPropertyValue("--shut"));
       const xL = small ? 20 : 366, gy = Hc - 42, yR = small ? 164 : 92, y1 = small ? 158 : 62, xa = W - 20 - toggle.offsetWidth - (small ? 22 : 30), x1 = xL + (small ? 44 : 74), sag = small ? 22 : 44;
       const probe = document.createElementNS(NS, "path");
@@ -919,19 +1002,12 @@
       });
       hit.style.cssText = `left:${xL + 40}px;width:${xa - xL - 20}px;top:${gy - 20}px`;
     };
-    const drawShut = (dt) => {
+    const lineDraw = (dt) => {
       const dir = Math.sign(fold.to - fold.k), small = narrow();
       fold.k = dt ? clampN(fold.k + dir * dt / 0.95, 0, 1) : fold.to;
-      const k = fold.k, e = smooth(k), P = { x: [], y: [] };
+      const k = fold.k, e = smooth(k);
       fold.pokeV += ((fold.pokeTo - fold.poke) * 420 - fold.pokeV * 20) * (dt || 0); fold.poke = dt ? fold.poke + fold.pokeV * dt : fold.pokeTo;
-      // The far end lets go first and the rest follows, like rope.
-      for (let q = 0; q < M; q++) { const u = q / (M - 1), w = smooth(k * 1.5 - 0.12 - 0.38 * (1 - u)); P.x.push(lerp(fold.x[q] + fold.poke * u ** 6 * (1 - k), fold.ox[q], w)); P.y.push(lerp(fold.y[q], fold.oy[q], w)); }
-      // Half way the two shapes disagree, so relax the corners the way slack rope would.
-      const slack = Math.round(11 * Math.sin(Math.PI * k));
-      if (slack) for (const axis of ["x", "y"]) {
-        const v = P[axis], sum = [0]; for (const n of v) sum.push(sum[sum.length - 1] + n);
-        P[axis] = v.map((_, q) => { const g = Math.min(slack, q, M - 1 - q); return (sum[q + g + 1] - sum[q - g]) / (2 * g + 1); });
-      }
+      const P = rope(k);
       const t = smooth((k - 0.3) / 0.4), fg = t < 0.5 ? INK : fold.fg, shown = clampN((k - 0.68) / 0.32, 0, 1);
       el.style.height = `${lerp(fold.Hc, H, smooth(k / 0.75))}px`;
       el.style.setProperty("--bg", css(mix(PALE, fold.bg, t))); el.style.setProperty("--fg", css(fg)); el.style.setProperty("--shown", shown);
@@ -951,14 +1027,14 @@
         if (Math.abs(g.a) > 0.05 || Math.abs(g.v) > 0.4) busy = true;
         pegEls[q].style.transform = `translate(${P.x[g.at]}px, ${P.y[g.at]}px) translateX(-50%) rotate(${g.tilt + g.a}deg)`;
       });
-      const bw = bug.offsetWidth, bh = bug.offsetHeight; fx = clampN(ax - (small ? 9 : 12), bw / 2, W - bw / 2 - 4); fy = ay - (small ? 35 : 48);
-      bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = "scaleX(-1)";
+      flyAt(ax, ay);
       if (k !== fold.to) return true;
       if (k === 1) { names.forEach((n) => { n.style.transform = n.style.opacity = ""; }); lead.style.opacity = ""; el.style.setProperty("--shown", 1); pageScroll?.refresh(); last = performance.now(); return drawOpen(dt, last); }
       if (!fold.hello) { fold.hello = true; atHello(); drawOpen(0, 0); return drawShut(0); }
       pageScroll?.refresh();
       return busy;
     };
+    const buildShut = deck ? deckBuild : lineBuild, drawShut = deck ? deckDraw : lineDraw;
     const atHello = () => { reel.scrollTo({ left: 0, behavior: "instant" }); len = ends[1]; lastP = 0; ping = 1; };
     const setOpen = (open) => {
       if (open === Boolean(fold.to)) return;
@@ -973,14 +1049,31 @@
         mini.classList.remove("in"); if (!fold.hello) { words[0].style.transform = ""; words[0].style.visibility = "visible"; }
       }
       fold.to = open ? 1 : 0; fold.pokeTo = 0;
-      toggle.setAttribute("aria-expanded", open); toggle.firstElementChild.textContent = open ? "Close timeline" : "Career timeline";
-      if (!open) buildShut();
+      if (deck) career.setAttribute("aria-expanded", open); else { toggle.setAttribute("aria-expanded", open); toggle.firstElementChild.textContent = open ? "Close timeline" : "Career timeline"; if (!open) buildShut(); }
       shutState(); run();
     };
-    const shutState = () => { const open = Boolean(fold.to); el.classList.toggle("open", open); shutBox.inert = open; hit.hidden = open; for (const n of [reel, handle, one(".line-nav")]) n.inert = !open; };
+    const shutState = () => { const open = Boolean(fold.to); el.classList.toggle("open", open); shutBox.inert = open; hit.hidden = open; if (deck) { slot.inert = open; el.inert = !open; } for (const n of [reel, handle, one(".line-nav")]) n.inert = !open; };
     toggle.addEventListener("click", () => setOpen(!fold.to)); hit.addEventListener("click", () => setOpen(true));
     for (const n of [toggle, hit]) { n.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !fold.to) { fold.pokeTo = 9; run(); } }); n.addEventListener("pointerleave", () => { fold.pokeTo = 0; run(); }); }
-    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && fold.to) { setOpen(false); toggle.focus({ preventScroll: true }); } });
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape" && fold.to) { setOpen(false); (deck ? career : toggle).focus({ preventScroll: true }); } });
+    if (deck) {
+      const openCard = async () => {
+        if (fold.to || wanted) return;
+        wanted = true; dealTo(true, 1.7);
+        if (deal.playState === "running") await deal.finished.catch(() => {});
+        if (!wanted) return;
+        wanted = false; setOpen(true); toggle.focus({ preventScroll: true });
+      };
+      career.addEventListener("click", openCard);
+      toggle.addEventListener("click", () => career.focus({ preventScroll: true }));
+      career.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return;
+        // The contact button may still be folding its address away and dragging this one along; stay under the mouse.
+        career.classList.toggle("reach", bio.querySelector(".contact").classList.contains("is-open") || Boolean(bio.querySelector(".contact").style.width)); onCareer = true; dealTo(true);
+      });
+      career.addEventListener("pointerleave", () => { onCareer = false; career.classList.remove("reach"); if (!fold.to && !fold.k && !wanted) dealTo(false); });
+      career.addEventListener("focus", () => { if (career.matches(":focus-visible") && !fold.k) { onCareer = true; dealTo(true); } });
+      career.addEventListener("blur", () => { onCareer = false; if (!fold.to && !fold.k && !wanted) dealTo(false); });
+    }
     pegEls.forEach((b, q) => {
       b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { pegs[q].v += clampN(e.movementX * 9, -70, 70) || 40; run(); } });
       b.addEventListener("click", () => { select(pegs[q].page); const y = document.querySelector("#stage").getBoundingClientRect().top + scrollY - 24; scrollTo({ top: y, behavior: still.matches ? "auto" : "smooth" }); });
@@ -1188,16 +1281,31 @@
     });
     nav.addEventListener("pointerleave", () => { over = -1; place(); });
 
-    const refit = () => { const i = Math.max(0, on); build(); buildShut(); reel.scrollLeft = i * W; len = ends[i + 1]; home(true); if (fold.k !== fold.to) fold.k = fold.to; if (fold.to) el.style.height = `${H}px`; run(); };
+    const refit = () => { const i = Math.max(0, on); build(); buildShut(); reel.scrollLeft = i * W; len = ends[i + 1]; home(true); if (fold.k !== fold.to) fold.k = fold.to; if (fold.to) host.style.height = `${H}px`; run(); };
     const size = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) refit(); });
     size.observe(reel);
+    const pile = new ResizeObserver(() => { if (active && !fold.k && !fold.to && avatar.offsetWidth !== fold.s) { deckBuild(); deckDraw(0); } });
     return {
-      el,
+      el: host,
       show() {
-        active = true; build(); buildShut(); on = -1; atHello(); drawOpen(0, 0);
-        Object.assign(fold, { k: 0, to: 0, hello: true, ox: fold.x, oy: fold.y }); toggle.setAttribute("aria-expanded", "false"); toggle.firstElementChild.textContent = "Career timeline"; shutState(); drawShut(0); run();
+        active = true;
+        if (deck) {
+          // Borrow the real portrait, name and button, so they keep behaving the way they do on the site.
+          identity = document.querySelector(".identity"); avatar = identity.querySelector(".avatar"); bio = identity.querySelector(".bio"); slot.prepend(identity); avatar.append(card);
+          deal ??= card.animate([
+            { transform: "translate(0, 0) scale(0.86)", zIndex: 0, offset: 0, easing: "cubic-bezier(0.4, 0.05, 0.2, 1)" },
+            { transform: "translate(-90%, -3%) rotate(-13deg) scale(0.88)", zIndex: 0, offset: 0.44 },
+            { transform: "translate(-90%, -3%) rotate(-13deg) scale(0.88)", zIndex: 9, offset: 0.45, easing: "cubic-bezier(0.25, 1.25, 0.4, 1)" },
+            { transform: "none", zIndex: 9, offset: 1 }], { duration: DEAL, fill: "both" });
+          deal.pause(); deal.currentTime = 0; pile.observe(avatar);
+        }
+        build(); buildShut(); on = -1; atHello(); drawOpen(0, 0);
+        Object.assign(fold, { k: 0, to: 0, hello: true, ox: fold.x, oy: fold.y }); if (deck) career.setAttribute("aria-expanded", "false"); else { toggle.setAttribute("aria-expanded", "false"); toggle.firstElementChild.textContent = "Career timeline"; } shutState(); drawShut(0); run();
       },
-      hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
+      hide() {
+        active = false; cancelAnimationFrame(raf); raf = 0; wanted = false;
+        if (deck) { pile.disconnect(); card.remove(); career.remove(); bio.style.opacity = bio.querySelector("h1").style.visibility = avatar.style.visibility = ""; document.querySelector("#app > header:not(.top, .deck)").prepend(identity); }
+      },
     };
   }
 
@@ -1205,11 +1313,11 @@
   const mount = () => {
     const now = document.querySelector("#app > header");
     if (!now || !data) { requestAnimationFrame(mount); return; }
-    const views = { timeline: timeline(data.site), journey2: journey2(data.site), journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
+    const views = { deck: timeline(data.site, true), timeline: timeline(data.site), journey2: journey2(data.site), journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
     for (const v of Object.values(views)) { v.el.hidden = true; now.before(v.el); }
     const bar = document.createElement("nav");
     bar.className = "switch"; bar.setAttribute("aria-label", "Versões do topo");
-    bar.innerHTML = [["now", "Atual"], ["timeline", "Varal + timeline"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+    bar.innerHTML = [["now", "Atual"], ["deck", "Cartas"], ["timeline", "Varal"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
     document.body.append(bar);
     let current = null;
     const pick = (id) => {
@@ -1223,7 +1331,7 @@
     };
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.v); });
     const saved = store.get();
-    pick(saved === "now" || views[saved] ? saved : "timeline");
+    pick(saved === "now" || views[saved] ? saved : "deck");
   };
   mount();
 }
