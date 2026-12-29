@@ -1,10 +1,10 @@
-// Prototype only. Lets the real page boot, then swaps its header for one of three versions.
+// Prototype only. Lets the real page boot, then swaps its header for one of four versions.
 {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const narrow = () => innerWidth <= 800;
-  const store = { get: () => { try { return localStorage.topo; } catch { return null; } }, set: (v) => { try { localStorage.topo = v; } catch {} } };
+  const store = { get: () => { try { return localStorage.topo2; } catch { return null; } }, set: (v) => { try { localStorage.topo2 = v; } catch {} } };
 
   const contactHtml = (email) => `<button class="contact" type="button" data-email="${email}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${email}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>`;
 
@@ -410,15 +410,155 @@
     };
   }
 
+  /* ---------- D. Journey: the fly draws one line through every stop ---------- */
+  function journey(site) {
+    const el = document.createElement("header");
+    el.className = "top trip";
+    const T = escapeHtml, NS = "http://www.w3.org/2000/svg";
+    const star = Array.from({ length: 11 }, (_, k) => {
+      const a = (126 + k * 36) * Math.PI / 180, r = k % 2 ? 21 : 50;
+      return [100 + Math.cos(a) * r, 47 + Math.sin(a) * r].map((n) => n.toFixed(1)).join(" ");
+    });
+    // Each drawing is one stroke in a 200 by 100 box whose ground is y = 88. `fill` sits under the ink.
+    const stops = [
+      { tab: "Hello", bg: "#ffe5bd", title: "", text: "", ink: "C 60 110 95 5 50 8 C 5 12 15 95 80 80 C 145 65 125 -5 88 12 C 50 30 85 115 135 82 C 180 50 150 0 122 22 C 95 45 130 95 200 88" },
+      { tab: "Draw", bg: "#0f7a2e", light: true, title: "I guess you need to start somehow", text: "Flies in caps, comics, mushrooms with attitude.", todo: "how drawing began, year, city",
+        ink: "C 40 88 62 60 60 82 C 58 104 36 100 42 82 C 50 60 114 60 110 82 C 106 104 86 100 92 82 C 100 60 164 60 160 82 C 156 104 136 100 142 82 C 150 66 176 88 200 88",
+        art: [["loko2", -4, -2, 88, -7], ["haha", 78, -14, 58, 4], ["loko1", 122, 4, 82, 8]] },
+      { tab: "UX", bg: "#75fbfd", title: "years of UX design", text: "People-centred from the first sketch to the shipped screen.", todo: "first design job, year, company",
+        ink: "C 8 88 6 40 12 32 L 36 6 L 36 80 C 38 100 58 92 64 68 C 58 30 72 6 94 6 C 116 6 124 28 124 48 C 124 72 114 90 94 90 C 74 90 62 68 66 42 C 70 12 92 0 108 10 C 124 18 160 -22 160 16 L 160 68 L 160 42 L 134 42 L 186 42 C 202 42 188 88 200 88" },
+      { tab: "Fintech", bg: "#ec537a", title: "Mostly fintech, plus two more", text: "Cards, accounts, charts that have to make sense.", todo: "products, companies, years",
+        ink: "L 6 88 L 6 30 L 96 30 L 96 88 L 6 88 L 6 48 L 96 48 L 96 88 L 114 88 L 114 62 L 132 62 L 132 88 L 140 88 L 140 40 L 158 40 L 158 88 L 166 88 L 166 10 L 184 10 L 184 88 L 200 88",
+        fill: '<path fill="#fff" d="M6 30H96V88H6z"/><path d="M6 36H96V48H6z"/><path fill="#ff9d00" d="M14 58h16v12H14z"/><path fill="#75fbfd" d="M114 62h18v26h-18z"/><path fill="#ffe5bd" d="M140 40h18v48h-18z"/><path fill="#71fb00" d="M166 10h18v78h-18z"/>' },
+      { tab: "Proto", bg: "#ff9d00", title: "Native apps and enterprise software", text: "No. 1 at prototyping and problem solving.", todo: "a prototype you are proud of",
+        ink: "L 24 88 C 18 88 15 86 15 80 L 15 8 C 15 2 18 0 24 0 L 52 0 C 58 0 61 2 61 8 L 61 80 C 61 86 58 88 52 88 L 24 88 L 78 88 L 78 14 L 190 14 L 190 88 L 78 88 L 78 27 L 190 27 L 190 88 L 200 88",
+        fill: '<rect x="15" width="46" height="88" rx="8" fill="#fff"/><path fill="#ec537a" d="M21 12h34v26H21z"/><path fill="#75fbfd" d="M21 43h15v15H21zM40 43h15v15H40z"/><rect x="21" y="68" width="34" height="11" rx="5.5"/><path fill="#fff" d="M78 14h112v74H78z"/><path fill="#75fbfd" d="M78 14h112v13H78z"/><path fill="#e9eaeb" d="M78 27h28v61H78z"/><path fill="#0f7a2e" d="M114 62h11v18h-11zM131 50h11v30h-11zM148 56h11v24h-11zM165 38h11v42h-11z"/>' },
+      { tab: "Now", bg: "#71fb00", title: "5.0 from 3 reviews, and still drawing", text: "Selection 2026 is right below.",
+        ink: `C 30 88 55 92 ${star[0]} ${star.slice(1).map((p) => `L ${p}`).join(" ")} C 90 100 150 88 200 88`,
+        fill: `<path fill="#fff" d="M${star.join("L")}z"/>` },
+    ];
+    const N = stops.length;
+    el.innerHTML = `
+      <div class="reel" tabindex="0" role="region" aria-label="Journey, scrolls sideways"><div class="track-w">
+        ${stops.map((s, i) => `<section class="stop${s.light ? " light" : ""}" style="background:${s.bg}">
+          ${(s.art || []).map(([n]) => `<img class="pic" src="art/${n}.webp" alt="">`).join("")}
+          <div class="copy">${i ? `<h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>` : `<h1>${T(site.name)}</h1><p>${T(site.tagline)}</p>`}
+          ${s.todo ? `<p class="todo">To fill in: ${T(s.todo)}</p>` : ""}</div></section>`).join("")}
+        <svg class="ink" aria-hidden="true">${stops.map((s) => `<g class="fill">${s.fill || ""}</g>`).join("")}<path class="line" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="fly air" aria-hidden="true"><span class="flip"><img src="art/fly-body.webp" alt=""><img src="art/fly-wings.webp" class="wings" alt=""><img src="art/fly-hat.webp" class="hat" alt=""></span></div>
+      </div></div>
+      <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
+      <nav class="stops" aria-label="Journey stops"><span class="grab"><s></s><s></s><s></s></span>${stops.map((s, i) => `<button type="button" data-i="${i}">${s.tab}</button>`).join("")}</nav>`;
+    wireContact(el);
+    const reel = el.querySelector(".reel"), svg = el.querySelector(".ink"), path = el.querySelector(".line"), bug = el.querySelector(".fly"), flip = el.querySelector(".flip");
+    const grab = el.querySelector(".grab"), mini = el.querySelector(".mini"), tabs = [...el.querySelectorAll(".stops button")];
+    const fills = [...svg.querySelectorAll(".fill")], sections = [...el.querySelectorAll(".stop")];
+    let W = 0, H = 0, ends = [0], len = 0, fx = 0, fy = 0, dir = -1, turn = -1, raf = 0, last = 0, active = false, on = -1;
+
+    const build = () => {
+      W = reel.clientWidth; H = reel.clientHeight;
+      const small = narrow(), ground = H * (small ? 0.83 : 0.78);
+      const k = small ? Math.min(W * 0.76 / 200, H * 0.34 / 100) : Math.min(W * 0.45 / 200, H * 0.6 / 100);
+      const tail = small ? 34 : 76, left = small ? 18 : W * 0.97 - 200 * k - tail;
+      let d = `M ${-20} ${ground}`;
+      const partial = document.createElementNS(NS, "path");
+      ends = [0];
+      stops.forEach((s, i) => {
+        const X = (u) => (i * W + left + u * k).toFixed(1), Y = (u) => (ground + (u - 88) * k).toFixed(1);
+        const from = i ? (i - 1) * W + left + 200 * k + tail : -20, to = i * W + left, gap = to - from;
+        d += ` C ${from + gap * 0.35} ${ground + 16}, ${from + gap * 0.65} ${ground - 16}, ${to} ${ground} `;
+        d += s.ink.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${X(+a)} ${Y(+b)}`);
+        d += ` L ${i * W + left + 200 * k + tail} ${ground}`;
+        partial.setAttribute("d", d); ends.push(partial.getTotalLength());
+        fills[i].setAttribute("transform", `translate(${i * W + left} ${ground - 88 * k}) scale(${k})`);
+        sections[i].querySelectorAll(".pic").forEach((p, q) => {
+          const [, x, y, w, a] = s.art[q];
+          p.style.cssText = `left:${left + x * k}px;top:${ground + (y - 88) * k}px;width:${w * k}px;rotate:${a}deg`;
+        });
+      });
+      svg.setAttribute("width", N * W); svg.setAttribute("height", H);
+      path.setAttribute("d", d); path.style.strokeWidth = small ? 5 : 7;
+      path.style.strokeDasharray = `${ends[N]} ${ends[N]}`;
+    };
+    const want = () => {
+      const p = clampN(reel.scrollLeft / W, 0, N - 1), i = Math.floor(p), f = p - i;
+      return lerp(ends[i + 1], ends[Math.min(N, i + 2)], f);
+    };
+    const draw = (dt) => {
+      const goal = want(), p = reel.scrollLeft / W;
+      len += (goal - len) * (dt ? 1 - Math.exp(-dt * 5) : 1);
+      if (Math.abs(goal - len) < 0.5) len = goal;
+      path.style.strokeDashoffset = ends[N] - len;
+      const tip = path.getPointAtLength(len), bw = bug.offsetWidth, bh = bug.offsetHeight;
+      // Hover just past the pen tip, held inside the view.
+      const tx = clampN(tip.x, reel.scrollLeft + bw / 2 + 4, reel.scrollLeft + W - bw / 2 - 4), ty = clampN(tip.y - bh * 0.45, bh / 2, H);
+      const dx = tx - fx, ease = dt ? 1 - Math.exp(-dt * 14) : 1;
+      fx += dx * ease; fy += (ty - fy) * ease;
+      if (Math.abs(dx) > 6) dir = dx > 0 ? -1 : 1;
+      turn += (dir - turn) * (dt ? Math.min(1, dt * 14) : 1);
+      const moving = len !== goal || Math.abs(dx) > 0.5 || Math.abs(ty - fy) > 0.5 || Math.abs(dir - turn) > 0.01;
+      bug.classList.toggle("air", moving);
+      bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px)`; flip.style.transform = `scaleX(${turn})`;
+      fills.forEach((g, i) => g.classList.toggle("in", len > lerp(ends[i], ends[i + 1], 0.8)));
+      sections.forEach((s, i) => {
+        const off = p - i;
+        s.querySelectorAll(".pic").forEach((n, q) => { n.style.translate = `${off * (q - 1.6) * 130}px ${Math.abs(off) * (q % 2 ? 60 : -40)}px`; });
+        s.querySelector(".copy").style.translate = `${off * W * 0.22}px 0`;
+      });
+      grab.style.transform = `translateX(${clampN(p, 0, N - 1) * 100}%)`;
+      mini.classList.toggle("in", p > 0.55); mini.classList.toggle("light", Math.round(p) === 1);
+      const now = clampN(Math.round(p), 0, N - 1);
+      if (now !== on) { on = now; tabs.forEach((t, i) => t.setAttribute("aria-current", i === now ? "step" : "false")); }
+      return moving;
+    };
+    const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = draw(still.matches ? 0 : Math.max(dt, 0.001)) && active ? requestAnimationFrame(step) : 0; };
+    const run = () => { if (!raf && active) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    const go = (i) => reel.scrollTo({ left: clampN(i, 0, N - 1) * W, behavior: still.matches ? "auto" : "smooth" });
+    reel.addEventListener("scroll", run, { passive: true });
+    tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+    reel.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(on + d); } });
+
+    // A mouse wheel moves one stop per gesture; at either end the page scrolls as usual.
+    let wait = 0, lastWheel = 0, aim = 0;
+    reel.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const t = performance.now(), fresh = t - lastWheel > 160; lastWheel = t;
+      if (t > wait) aim = on;
+      const next = aim + Math.sign(e.deltaY);
+      if (next < 0 || next >= N) { if (t < wait || !fresh) e.preventDefault(); return; }
+      e.preventDefault();
+      if (t < wait) return;
+      wait = t + 620; aim = next; go(next);
+    }, { passive: false });
+
+    let grabX = null, startLeft = 0, startStop = 0;
+    reel.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.button) return; grabX = e.clientX; startLeft = reel.scrollLeft; startStop = on; reel.setPointerCapture(e.pointerId); reel.classList.add("drag"); });
+    reel.addEventListener("pointermove", (e) => { if (grabX !== null) reel.scrollLeft = startLeft - (e.clientX - grabX); });
+    const drop = (e) => {
+      if (grabX === null) return;
+      const moved = grabX - e.clientX; grabX = null;
+      const to = Math.abs(moved) > 60 ? startStop + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved) / W)) : startStop;
+      go(to); setTimeout(() => { if (grabX === null) reel.classList.remove("drag"); }, still.matches ? 0 : 600);
+    };
+    reel.addEventListener("pointerup", drop); reel.addEventListener("pointercancel", drop);
+    const reelSize = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = want(); run(); } });
+    reelSize.observe(reel);
+    return {
+      el,
+      show() { active = true; build(); reel.scrollLeft = 0; len = 0; fx = -80; fy = H * 0.7; on = -1; run(); },
+      hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
+    };
+  }
+
   /* ---------- Switcher ---------- */
   const mount = () => {
     const now = document.querySelector("#app > header");
     if (!now || !data) { requestAnimationFrame(mount); return; }
-    const views = { stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
+    const views = { journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
     for (const v of Object.values(views)) { v.el.hidden = true; now.before(v.el); }
     const bar = document.createElement("nav");
     bar.className = "switch"; bar.setAttribute("aria-label", "Versões do topo");
-    bar.innerHTML = [["now", "Atual"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+    bar.innerHTML = [["now", "Atual"], ["journey", "Jornada"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
     document.body.append(bar);
     let current = null;
     const pick = (id) => {
@@ -431,7 +571,7 @@
     };
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.v); });
     const saved = store.get();
-    pick(saved === "now" || views[saved] ? saved : "stickers");
+    pick(saved === "now" || views[saved] ? saved : "journey");
   };
   mount();
 }
