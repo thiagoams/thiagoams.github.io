@@ -179,6 +179,24 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
 .line-nav .rule { position: absolute; left: 0; right: 0; top: 2px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 20%, transparent); overflow: hidden; }
 .line-nav .rule b { display: block; height: 100%; background: var(--fg); transform-origin: 0 0; }
 
+/* F. Timeline (starts from v2) */
+.tl { height: 560px; }
+.tl .copy2 { top: 92px; bottom: auto; width: 32%; }
+.tl h1 { bottom: auto; font-size: min(13.5cqw, 216px); top: calc(100% - 142px - 58px - min(10.8cqw, 173px)); }
+.tl .fly { width: 112px; height: 82px; }
+.grip-a { position: absolute; left: 0; top: 0; z-index: 9; width: 72px; height: 72px; border-radius: 50%; cursor: grab; touch-action: none; }
+.grip-a:active { cursor: grabbing; }
+.grip-a:focus-visible { outline: 3px solid var(--fg); outline-offset: 0; }
+.year { position: absolute; left: 0; top: 0; z-index: 4; display: flex; margin-left: -36px; width: 72px; height: 34px; justify-content: center; border-radius: 9px; background: var(--fg); color: var(--bg); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 34px; font-variant-numeric: tabular-nums; }
+.year::before { content: ""; position: absolute; left: 50%; top: -5px; width: 12px; height: 12px; margin-left: -6px; rotate: 45deg; border-radius: 2px; background: inherit; }
+.year span { position: relative; height: 34px; overflow: hidden; }
+.year b { display: block; will-change: transform; }
+.year i { display: block; height: 34px; font-style: normal; }
+.hint { position: absolute; right: 122px; top: calc(100% - 142px + 44px); font-size: 14px; font-weight: 600; transition: opacity 0.25s; background: var(--bg); padding: 2px 6px; }
+.hint.off { opacity: 0; }
+.tl .line-nav { bottom: 8px; }
+.tl .line-nav button { padding: 0; }
+
 @media (max-width: 800px) {
   .switch { width: max-content; max-width: calc(100% - 24px); }
   .switch button { flex: none; padding: 0 13px; font-size: 13px; }
@@ -196,12 +214,21 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
   .switch { overflow-x: auto; scrollbar-width: none; }
   .switch::-webkit-scrollbar { display: none; }
   .trip2 { height: 590px; }
+  .tl { height: 620px; }
   .trip2 h1 { left: 18px; bottom: 84px; font-size: min(28cqw, 150px); line-height: 0.86; white-space: normal; }
   .trip2 .lead { left: 20px; top: 78px; width: auto; right: 20px; font-size: 17px; }
   .copy2 { left: 20px; right: 20px; width: auto; bottom: 82px; }
   .copy2 h2 { font-size: 32px; }
   .copy2 p { margin-top: 10px; max-width: 36ch; }
   .trip2 .fly { width: 88px; height: 64px; }
+  .tl h1 { top: 100px; bottom: auto; font-size: min(25cqw, 140px); }
+  .tl .lead { top: 384px; }
+  .tl .copy2 { top: 380px; width: auto; }
+  .tl .copy2 h2 { font-size: 30px; }
+  .tl .fly { width: 74px; height: 54px; }
+  .year { margin-left: -27px; width: 54px; height: 27px; font-size: 16px; line-height: 27px; border-radius: 7px; }
+  .year span, .year i { height: 27px; }
+  .hint { top: 337px; right: 66px; font-size: 13px; }
   .hung::before { width: 8px; height: 20px; margin-left: -4px; }
   .hung img { margin-top: 5px; }
   .line-nav { left: 16px; right: 16px; }
@@ -218,6 +245,7 @@ body { background: #fff; color: var(--ink); color-scheme: light; }
 }
 @media (min-width: 540px) and (max-width: 800px) {
   .trip2 h1 { font-size: 15.4cqw; white-space: nowrap; bottom: 104px; }
+  .tl h1 { font-size: 13.5cqw; top: 158px; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly .wings, .fly .note { animation: none !important; }

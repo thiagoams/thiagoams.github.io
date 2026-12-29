@@ -1,10 +1,10 @@
-// Prototype only. Lets the real page boot, then swaps its header for one of five versions.
+// Prototype only. Lets the real page boot, then swaps its header for one of six versions.
 {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const narrow = () => innerWidth <= 800;
-  const store = { get: () => { try { return localStorage.topo3; } catch { return null; } }, set: (v) => { try { localStorage.topo3 = v; } catch {} } };
+  const store = { get: () => { try { return localStorage.topo4; } catch { return null; } }, set: (v) => { try { localStorage.topo4 = v; } catch {} } };
 
   const contactHtml = (email) => `<button class="contact" type="button" data-email="${email}"><span class="contact-icon">${ICONS.mail}${ICONS.copy}${ICONS.check}</span><span class="contact-label"><span class="is-idle">Get in touch</span><span class="is-address" aria-hidden="true">${email}</span><span class="is-done" aria-hidden="true">Copied</span></span></button>`;
 
@@ -709,15 +709,266 @@
     };
   }
 
+  /* ---------- F. Timeline: a ruled axis whose arrow you push through the years ---------- */
+  function timeline(site) {
+    const el = document.createElement("header");
+    el.className = "top trip2 tl";
+    const T = escapeHtml, NS = "http://www.w3.org/2000/svg";
+    const INK = [23, 25, 27], PALE = [240, 243, 243], CYAN = [117, 251, 253], WHITE = [255, 255, 255], PINK = "#ec537a";
+    const star = Array.from({ length: 11 }, (_, k) => {
+      const a = (126 + k * 36) * Math.PI / 180, r = k % 2 ? 24 : 50;
+      return [80 + Math.cos(a) * r, 53.5 + Math.sin(a) * r].map((n) => n.toFixed(1)).join(" ");
+    });
+    const bar = (a, b, y) => `L ${a} 94 L ${a} ${y} L ${b} ${y} L ${b} 94 `;
+    // Drawings use a 200 by 100 box standing on the axis (y = 94). The arrow rests at x = 178.
+    // Every year except 2026 is a sample until the real dates arrive.
+    const stops = [
+      { tab: "Hello", year: 2012, bg: PALE, fg: INK, cord: CYAN, start: 40, ink: "L 178 94" },
+      { tab: "Draw", year: 2013, bg: INK, fg: PALE, cord: CYAN, title: "I guess you need to start somehow", text: "Flies in caps, comics, mushrooms with attitude.", todo: "Sample year. Add when and where it began", start: -16,
+        ink: "C 8 94 -14 8 10 12 C 50 26 110 26 146 12 C 172 6 146 94 178 94", art: [["loko2", 8, 48], ["haha", 53, 38], ["mush", 86, 31], ["loko1", 109, 44]] },
+      { tab: "UX", year: 2016, bg: CYAN, fg: INK, cord: WHITE, title: "years of UX design", text: "People-centred, from first sketch to shipped screen.", todo: "Sample year. Add your first design job", start: -8,
+        ink: "L 32 94 L 32 6 L 14 24 L 32 6 L 32 94 L 84 94 C 104 94 111 72 111 50 C 111 26 103 6 84 6 C 65 6 57 26 57 50 C 57 72 64 94 84 94 L 178 94",
+        fill: `<path d="M137 25h10v13h13v10h-13v13h-10v-13h-13v-10h13z" fill="${PINK}" stroke="#17191b" stroke-width="1.700" stroke-linejoin="round"/>` },
+      { tab: "Fintech", year: 2019, bg: PALE, fg: INK, cord: CYAN, title: "Mostly fintech, plus two more", text: "Cards, accounts, charts that have to make sense.", todo: "Sample year. Add companies and products", start: -8,
+        ink: `L 80 94 L 80 42 L 2 42 L 2 94 L 80 94 ${bar(92, 107, 72)}${bar(114, 129, 52)}${bar(136, 151, 24)}L 178 94`,
+        fill: `<rect x="2" y="42" width="78" height="52" rx="5" fill="#17191b"/><rect x="10" y="53" width="13" height="10" rx="2" fill="${PINK}"/><path d="M10 58h13M16.500 53v10" stroke="#17191b" stroke-width=".7"/><g fill="none" stroke="#fff" stroke-width="1.300" stroke-linecap="round"><path d="M62 53q3 4 0 8M66 51q5 6 0 12M70 49q7 8 0 16"/></g><g fill="#fff">${[10, 25, 40, 55].map((x) => [0, 3, 6, 9].map((d) => `<circle cx="${x + d + 1}" cy="74" r="1"/>`).join("")).join("")}</g><rect x="10" y="82" width="24" height="2.600" rx="1.300" fill="#75fbfd"/><path fill="#17191b" d="M92 72h15v22H92zM114 52h15v42h-15z"/><path fill="${PINK}" d="M136 24h15v70h-15z"/>` },
+      { tab: "Proto", year: 2023, bg: INK, fg: PALE, cord: CYAN, title: "Native apps and enterprise software", text: "No. 1 at prototyping and problem solving.", todo: "Sample year. Add a prototype you are proud of", start: -8,
+        ink: "L 50 94 L 50 2 L 6 2 L 6 94 L 156 94 L 156 22 L 62 22 L 62 94 L 178 94",
+        fill: `<rect x="6" y="2" width="44" height="92" rx="5" fill="#fff"/><rect x="21" y="7" width="14" height="3" rx="1.500" fill="#17191b"/><rect x="11" y="15" width="34" height="27" rx="3.500" fill="#75fbfd"/><image href="art/fly.webp" x="13" y="17" width="30" height="22"/><rect x="11" y="47" width="22" height="3.400" rx="1.700" fill="#17191b"/><rect x="11" y="53" width="32" height="2.200" rx="1.100" fill="#c9cfd0"/><rect x="11" y="57.500" width="26" height="2.200" rx="1.100" fill="#c9cfd0"/><rect x="11" y="76" width="34" height="9.500" rx="4.750" fill="${PINK}"/><path d="M23 80.700h10" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>
+          <g transform="translate(.62 2.54) scale(.959 .973)"><rect x="64" y="20" width="98" height="74" rx="5" fill="#fff"/><path d="M64 33h98" stroke="#dfe4e4"/><g fill="#c9cfd0"><circle cx="71" cy="27.500" r="1.500"/><circle cx="76" cy="27.500" r="1.500"/><circle cx="81" cy="27.500" r="1.500"/></g><rect x="70" y="39" width="20" height="6" rx="2" fill="#75fbfd"/><g fill="#dfe4e4"><rect x="70" y="50" width="17" height="2.400" rx="1.200"/><rect x="70" y="57" width="14" height="2.400" rx="1.200"/><rect x="70" y="64" width="18" height="2.400" rx="1.200"/><rect x="70" y="71" width="12" height="2.400" rx="1.200"/></g><rect x="97" y="39" width="26" height="4" rx="2" fill="#17191b"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47V86H97z" fill="#ffdbe4"/><path d="M97 80C106 80 106 66 114 67S124 74 131 62 143 56 153 47" fill="none" stroke="${PINK}" stroke-width="2.200" stroke-linecap="round"/></g>` },
+      { tab: "Now", year: 2026, bg: CYAN, fg: INK, cord: WHITE, title: "Three reviews, and still drawing", text: "Selection 2026 is right below.", start: -8,
+        ink: `${star.map((s) => `L ${s}`).join(" ")} L 178 94`,
+        fill: `<path fill="${PINK}" d="M${star.join("L")}z"/><text x="80" y="63" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="-1.300" fill="#17191b">5.0</text>` },
+    ];
+    const N = stops.length, digits = "0123456789".split("").concat("0").map((d) => `<i>${d}</i>`).join("");
+    el.innerHTML = `
+      <div class="view">
+        ${stops.map((s) => `<svg class="lay under" aria-hidden="true"><g class="fill">${s.fill || ""}</g></svg>`).join("")}
+        <canvas aria-hidden="true"></canvas>
+        ${stops.map((s, i) => `<section class="lay words">
+          ${(s.art || []).map(([n]) => `<span class="hung"><img src="art/${n}.webp" alt=""></span>`).join("")}
+          ${i ? `<div class="copy2"><h2>${i === 2 ? '<span class="sr">10+ </span>' : ""}${T(s.title)}</h2><p>${T(s.text)}</p>${s.todo ? `<p class="todo2">${T(s.todo)}</p>` : ""}</div>` : `<p class="lead">${T(site.tagline)}</p><h1>${T(site.name)}</h1>`}</section>`).join("")}
+        <div class="fly air" aria-hidden="true"><span class="flip"><img src="art/fly-body.webp" alt=""><img src="art/fly-wings.webp" class="wings" alt=""><img src="art/fly-hat.webp" class="hat" alt=""></span></div>
+        <div class="year" aria-hidden="true">${`<span><b>${digits}</b></span>`.repeat(4)}</div><span class="hint" aria-hidden="true">Drag the arrow</span>
+      </div>
+      <div class="reel" tabindex="-1"><div style="width:${N * 100}%;height:100%;display:flex">${stops.map(() => '<i class="snap"></i>').join("")}</div></div>
+      <div class="grip-a" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="${stops[0].year}" aria-valuemax="${stops[N - 1].year}"></div>
+      <strong class="mini" aria-hidden="true">${T(site.name)}</strong>${contactHtml(T(site.email))}
+      <nav class="line-nav" aria-label="Timeline stops">${stops.map((s) => `<button type="button">${s.tab}</button>`).join("")}</nav>`;
+    wireContact(el);
+    const $$ = (q) => [...el.querySelectorAll(q)], one = (q) => el.querySelector(q);
+    const reel = one(".reel"), canvas = one("canvas"), ctx = canvas.getContext("2d"), handle = one(".grip-a"), pill = one(".year"), hint = one(".hint");
+    const bug = one(".fly"), flip = one(".flip"), mini = one(".mini"), wheels = $$(".year b");
+    const unders = $$(".under"), words = $$(".words"), fills = $$(".fill"), tabs = $$(".line-nav button"), hung = $$(".hung");
+    const STEP = 5;
+    let W = 0, H = 0, ground = 0, restX = 0, X = [], Y = [], ends = [0], joints = [0], len = 0, ang = 0, fx = 0, fy = 0, swing = 0, swingV = 0, lastP = 0, ping = 1, near = 0;
+    let raf = 0, last = 0, active = false, on = -1, dpr = 1, touched = false, pull = null;
+
+    const build = () => {
+      W = reel.clientWidth; H = reel.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const small = narrow(), probe = document.createElementNS(NS, "path"), rawX = [], rawY = [];
+      ground = small ? 306 : Math.round(H - 142);
+      const k = small ? Math.min((W - 40) / 186, 2.1) : Math.min(W * 0.62 / 200, (ground - 84) / 94);
+      const ox = small ? W - 34 - 178 * k : W - 76 - 178 * k, oy = ground - 94 * k;
+      restX = ox + 178 * k; ends = [0]; joints = [];
+      const measure = (d, first) => {
+        probe.setAttribute("d", d); const total = probe.getTotalLength();
+        for (let q = first ? 0 : STEP; q <= total; q += STEP) { const pt = probe.getPointAtLength(q); rawX.push(pt.x); rawY.push(pt.y); }
+      };
+      stops.forEach((s, i) => {
+        const px = (u) => i * W + ox + u * k, py = (u) => oy + u * k, x0 = i ? (i - 1) * W + restX : -30, x1 = px(s.start);
+        measure(`M ${x0} ${ground} L ${x1} ${ground}`, !i); joints.push(rawX.length - 1);
+        measure(`M ${x1} ${ground} ` + s.ink.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, c) => `${px(+a)} ${py(+c)}`)); ends.push(rawX.length - 1);
+        fills[i].setAttribute("transform", `translate(${ox} ${oy}) scale(${k})`);
+        Object.assign(s, { k, ox, oy });
+      });
+      const R = small ? 1 : 2; X = []; Y = [];
+      for (let q = 0; q < rawX.length; q++) {
+        let a = 0, c = 0, n = 0;
+        for (let j = Math.max(0, q - R); j <= Math.min(rawX.length - 1, q + R); j++) { a += rawX[j]; c += rawY[j]; n++; }
+        X.push(a / n); Y.push(c / n);
+      }
+      hung.forEach((h, q) => {
+        const [, u, w] = stops[1].art[q], cx = W + ox + (u + w / 2) * k; let best = joints[1];
+        for (let j = joints[1]; j <= ends[2]; j++) if (Math.abs(X[j] - cx) < Math.abs(X[best] - cx) && Y[j] < ground - 40) best = j;
+        h.style.left = `${cx - W - w * k / 2}px`; h.style.top = `${Y[best] - 5}px`; h.style.width = `${w * k}px`;
+      });
+    };
+    const mix = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
+    const css = (c, o = 1) => `rgb(${c.join(" ")} / ${o})`;
+    // Along the axis for the first part of a move, then into the drawing.
+    const TURN = 0.6;
+    const lenAt = (p) => { const i = Math.min(N - 2, Math.floor(p)), f = p - i, a = ends[i + 1], j = joints[i + 1], b = ends[i + 2]; return f < TURN ? lerp(a, j, f / TURN) : lerp(j, b, (f - TURN) / (1 - TURN)); };
+    const progress = () => { // where the arrow is, in stops; the drawing itself takes no time
+      if (len <= ends[1]) return 0;
+      let i = 1; while (i < N - 1 && len > ends[i + 1]) i++;
+      return i - 1 + (len < joints[i] ? clampN((len - ends[i]) / (joints[i] - ends[i]), 0, 1) * 0.72 : 0.72 + 0.28 * clampN((len - joints[i]) / (ends[i + 1] - joints[i]), 0, 1));
+    };
+    const yearAt = (p) => { const i = clampN(Math.floor(p), 0, N - 2); return lerp(stops[i].year, stops[i + 1].year, clampN(p - i, 0, 1)); };
+
+    const paint = (left, cord, fg, ax, ay) => {
+      const small = narrow(), out = small ? 10 : 16, inn = small ? 6 : 10, tip = clampN(Math.floor(len), 0, X.length - 1);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineJoin = "round"; ctx.lineCap = "round";
+      // The axis ahead, waiting.
+      ctx.strokeStyle = css(fg, 0.3); ctx.lineWidth = 2; ctx.setLineDash([2, 7]); ctx.beginPath(); ctx.moveTo(-left % 9, ground); ctx.lineTo(W, ground); ctx.stroke(); ctx.setLineDash([]);
+      // Ruler: a tick a quarter, a label a year. Ticks stand up as the arrow passes.
+      ctx.font = `600 ${small ? 12 : 13}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      const y0 = ground + (small ? 13 : 18);
+      for (let i = Math.max(0, Math.floor((left - restX) / W)); i < N - 1 && i * W + restX < left + W + 40; i++) {
+        const span = stops[i + 1].year - stops[i].year, per = span === 1 ? 12 : span === 2 ? 8 : 4, count = span * per;
+        for (let q = i ? 1 : 0; q <= count; q++) {
+          const sx = i * W + restX + (q / count) * W - left; if (sx < -30 || sx > W + 30) continue;
+          const major = q % per === 0, d = (sx - ax) / 60, lift = Math.exp(-d * d);
+          ctx.strokeStyle = css(fg, major ? 0.95 : 0.38 + lift * 0.5); ctx.lineWidth = major ? 2.5 : 1.5;
+          ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + (major ? 13 : 7) + lift * 9); ctx.stroke();
+          if (major && Math.abs(sx - ax) > 62) { ctx.fillStyle = css(fg, 0.75); ctx.fillText(stops[i].year + q / per, sx, y0 + 20); }
+        }
+      }
+      // Before the first date the ruler simply starts.
+      for (let sx = restX - left - W / 12; sx > -10; sx -= W / 12) { ctx.strokeStyle = css(fg, 0.3); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, y0); ctx.lineTo(sx, y0 + 7); ctx.stroke(); }
+      // While it draws, the arrow stays tied to its date.
+      if (ground - ay > 14) { ctx.strokeStyle = css(fg, 0.6); ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(ax, ay + 24); ctx.lineTo(ax, y0 + 16); ctx.stroke(); ctx.setLineDash([]); }
+
+      const trace = (a, b) => { ctx.beginPath(); ctx.moveTo(X[a] - left, Y[a]); for (let j = a + 1; j <= b; j++) ctx.lineTo(X[j] - left, Y[j]); ctx.stroke(); };
+      for (let a = 0; a < tip; a += 50) {
+        const b = Math.min(tip, a + 50);
+        if (Math.max(X[a], X[b]) < left - 300 || Math.min(X[a], X[b]) > left + W + 300) continue;
+        ctx.lineCap = "butt"; ctx.strokeStyle = css(INK); ctx.lineWidth = out; trace(Math.max(0, a - 1), Math.min(tip, b + 1));
+        ctx.lineCap = "round"; ctx.strokeStyle = cord; ctx.lineWidth = inn; trace(Math.max(0, a - 3), Math.min(tip, b + 1));
+      }
+      if (ping < 1) { ctx.strokeStyle = css(fg, (1 - ping) * 0.7); ctx.lineWidth = 3 * (1 - ping) + 0.5; ctx.beginPath(); ctx.arc(ax, ay, 26 + ping * 56, 0, 7); ctx.stroke(); }
+      // The arrowhead.
+      const z = (small ? 0.72 : 1.12) * (1 + near * 0.12);
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.scale(z, z); ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-14, -25); ctx.lineTo(-6, 0); ctx.lineTo(-14, 25); ctx.closePath();
+      ctx.strokeStyle = fg === PALE ? css(PALE) : css(INK); ctx.lineWidth = 11; ctx.stroke(); ctx.strokeStyle = ctx.fillStyle = PINK; ctx.lineWidth = 4.5; ctx.stroke(); ctx.fill();
+      ctx.restore();
+    };
+    const draw = (dt, now) => {
+      if (pull) {
+        const over = Math.sign(pull.d) * Math.max(0, Math.abs(pull.d) - 24);
+        pull.pos = clampN(pull.pos + clampN(over, -140, 140) * 9 * (W / 1200) * (dt || 0.016), 0, (N - 1) * W); reel.scrollLeft = pull.pos;
+      }
+      const left = reel.scrollLeft, p = clampN(left / W, 0, N - 1), i = Math.min(N - 2, Math.floor(p)), f = p - i, goal = lenAt(p);
+      len += (goal - len) * (dt ? 1 - Math.exp(-dt * (pull ? 14 : 4.2)) : 1); if (Math.abs(goal - len) < 0.2 && len !== goal) { len = goal; if (dt && Number.isInteger(Math.round(p * 1000) / 1000)) ping = 0; }
+      if (ping < 1) ping = dt ? Math.min(1, ping + dt * 1.7) : 1;
+      const q = clampN((f - 0.42) / 0.16, 0, 1), t = q * q * (3 - 2 * q), A = stops[i], B = stops[i + 1], fg = t < 0.5 ? A.fg : B.fg;
+      el.style.setProperty("--bg", css(mix(A.bg, B.bg, t))); el.style.setProperty("--fg", css(fg));
+
+      const j = clampN(Math.floor(len), 0, X.length - 2), part = clampN(len - j, 0, 1), small = narrow();
+      let want = Math.atan2(Y[j + 1] - Y[Math.max(0, j - 2)], X[j + 1] - X[Math.max(0, j - 2)]) || 0;
+      if (len === goal && ends.includes(Math.round(len))) want = 0;
+      const turn = Math.atan2(Math.sin(want - ang), Math.cos(want - ang)); ang += turn * (dt ? 1 - Math.exp(-dt * 24) : 1);
+      // Until someone touches it, the arrow nudges forward now and then.
+      const idle = !touched && !still.matches && len === goal, nudge = idle ? Math.max(0, Math.sin(now / 260)) * 9 * (now % 3268 < 1634 ? 1 : 0) : 0;
+      const pad = small ? 26 : 40, ax = clampN(lerp(X[j], X[j + 1], part) - left, pad, W - pad) + nudge + (pull ? clampN(pull.d * 0.35, -30, 30) : 0), ay = lerp(Y[j], Y[j + 1], part);
+      paint(left, css(mix(A.cord, B.cord, t)), fg, ax, ay);
+      handle.style.transform = `translate(${ax - 36}px, ${ay - 36}px)`;
+
+      const pw = small ? 27 : 36;
+      pill.style.transform = `translate(${clampN(ax, pw + 6, W - pw - 6)}px, ${ground + (small ? 30 : 38)}px)`;
+      const yr = yearAt(progress());
+      wheels.forEach((b, d) => {
+        // Only the last digit rolls freely; the others turn with it at the end of a decade.
+        const unit = 10 ** (3 - d), v = yr / unit, base = Math.floor(v + 1e-6), over = clampN((yr - base * unit) - (unit - 1), 0, 1);
+        const roll = d === 3 ? ((yr % 10) + 10) % 10 : (base % 10) + over;
+        const soft = Math.floor(roll + 1e-6) + (d === 3 ? clampN((roll % 1 - 0.55) / 0.45, 0, 1) : over); b.style.transform = `translateY(${-soft / 11 * 100}%)`;
+      });
+
+      const speed = dt ? (p - lastP) / dt : 0; lastP = p;
+      if (dt) { swingV += (-swing * 90 - swingV * 5 + clampN(speed, -4, 4) * 260) * dt; swing = clampN(swing + swingV * dt, -24, 24); } else swing = swingV = 0;
+      hung.forEach((h, n) => { h.classList.toggle("in", len > lerp(joints[1], ends[2], 0.36 + n * 0.12)); h.style.rotate = `${[-2.5, 2, -1.5, 3][n] + swing * (0.7 + n * 0.16)}deg`; });
+      unders.forEach((u, n) => { u.style.transform = `translateX(${(n - p) * W}px)`; fills[n].classList.toggle("in", len > lerp(joints[n], ends[n + 1], 0.75)); });
+      words.forEach((w, n) => {
+        const off = n - p; w.style.transform = `translateX(${off * W}px)`; w.style.visibility = Math.abs(off) < 1 ? "visible" : "hidden";
+        const c = w.querySelector(".copy2"); if (c) { c.style.opacity = clampN(1.25 - Math.abs(off) * 2.5, 0, 1); c.style.translate = `${off * -W * 0.3}px 0`; }
+      });
+
+      // The fly rides on the shaft and lags when the arrow bolts.
+      const bw = bug.offsetWidth, bh = bug.offsetHeight, tx = clampN(ax - (small ? 14 : 20), bw / 2, W - bw / 2 - 4), ty = clampN(ay - (small ? 44 : 68), bh / 2, H), dx = tx - fx, dy = ty - fy, e = dt ? 1 - Math.exp(-dt * 9) : 1;
+      fx += dx * e; fy += dy * e;
+      const settled = len === goal, moving = !settled || pull || ping < 1 || Math.hypot(dx, dy) > 0.4 || Math.abs(turn) > 0.004 || Math.abs(swing) > 0.05 || Math.abs(swingV) > 0.3 || idle;
+      bug.classList.toggle("air", !settled); bug.style.transform = `translate(${fx - bw / 2}px, ${fy - bh / 2}px) rotate(${clampN(dy * 0.1, -14, 14)}deg)`; flip.style.transform = "scaleX(-1)";
+      mini.classList.toggle("in", p > 0.55); hint.classList.toggle("off", touched || p > 0.02);
+      const stop = Math.round(p);
+      if (stop !== on) { on = stop; tabs.forEach((b, n) => b.setAttribute("aria-current", n === stop ? "step" : "false")); handle.setAttribute("aria-valuenow", stops[stop].year); handle.setAttribute("aria-valuetext", `${stops[stop].year}, ${stops[stop].tab}`); }
+      return moving;
+    };
+    const step = (now) => { const dt = Math.min(0.04, (now - last) / 1000); last = now; raf = (draw(still.matches ? 0 : Math.max(dt, 0.001), now) || pull) && active ? requestAnimationFrame(step) : 0; };
+    const run = () => { if (!raf && active) { last = performance.now(); raf = requestAnimationFrame(step); } };
+
+    /* Input: everything moves the same scroll position, then settles on a stop. */
+    let loose = 0;
+    const go = (i) => {
+      touched = true; reel.scrollTo({ left: clampN(i, 0, N - 1) * W, behavior: still.matches ? "auto" : "smooth" });
+      clearTimeout(loose); loose = setTimeout(() => reel.classList.remove("drag"), 700);
+    };
+    const hold = () => { touched = true; clearTimeout(loose); reel.classList.add("drag"); run(); };
+    const settle = (dir) => { const p = reel.scrollLeft / W; go(dir > 0 ? Math.ceil(p - 0.08) : dir < 0 ? Math.floor(p + 0.08) : Math.round(p)); };
+    reel.addEventListener("scroll", () => { if (reel.scrollLeft > 4) touched = true; run(); }, { passive: true });
+    tabs.forEach((b, i) => b.addEventListener("click", () => { hold(); go(i); }));
+    handle.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: on + 1, ArrowUp: on + 1, ArrowLeft: on - 1, ArrowDown: on - 1, Home: 0, End: N - 1 }[e.key];
+      if (d !== undefined) { e.preventDefault(); hold(); go(d); }
+    });
+    let idleT = 0, wheelLast = 0, aim = 0, gone = false;
+    const onWheel = (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const now = performance.now(), fresh = now - wheelLast > 180; wheelLast = now;
+      const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY, max = (N - 1) * W;
+      // At either end a new gesture belongs to the page.
+      if (fresh) { gone = (d > 0 && reel.scrollLeft >= max - 2) || (d < 0 && reel.scrollLeft <= 2); aim = reel.scrollLeft; }
+      if (gone) return;
+      e.preventDefault(); hold();
+      aim = clampN(aim + clampN(d, -160, 160) * Math.max(1, W / 900) * 1.5, 0, max); reel.scrollLeft = aim;
+      clearTimeout(idleT); idleT = setTimeout(() => settle(Math.sign(d)), 150);
+    };
+    reel.addEventListener("wheel", onWheel, { passive: false }); handle.addEventListener("wheel", onWheel, { passive: false });
+    const dragger = (node, scale, mouseOnly) => {
+      let x0 = null, s0 = 0;
+      node.addEventListener("pointerdown", (e) => {
+        if (e.button || (mouseOnly && e.pointerType !== "mouse")) return;
+        x0 = e.clientX; s0 = reel.scrollLeft; clearTimeout(idleT); reel.scrollTo({ left: s0, behavior: "instant" }); node.setPointerCapture(e.pointerId); hold(); near = mouseOnly ? 0 : 1;
+      });
+      node.addEventListener("pointermove", (e) => { if (x0 !== null) reel.scrollLeft = s0 + (e.clientX - x0) * scale(); });
+      const drop = (e) => { if (x0 === null) return; const d = (e.clientX - x0) * scale(); x0 = null; near = 0; settle(Math.abs(d) < 24 ? 0 : Math.sign(d)); run(); };
+      node.addEventListener("pointerup", drop); node.addEventListener("pointercancel", drop);
+    };
+    dragger(reel, () => -1, true);
+    // Pulling the arrow: it gives a little, then the years keep running for as long as it is held off centre.
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      clearTimeout(idleT); reel.scrollTo({ left: reel.scrollLeft, behavior: "instant" }); handle.setPointerCapture(e.pointerId); hold();
+      pull = { x: e.clientX, d: 0, pos: reel.scrollLeft }; near = 1;
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!pull) return;
+      const d = e.clientX - pull.x; pull.pos += (d - pull.d) * 2; pull.d = d; run();
+    });
+    const release = () => { if (!pull) return; const d = pull.d; pull = null; near = 0; settle(Math.abs(d) < 8 ? 0 : Math.sign(d)); run(); };
+    handle.addEventListener("pointerup", release); handle.addEventListener("pointercancel", release);
+    handle.addEventListener("pointerenter", () => { near = 1; run(); }); handle.addEventListener("pointerleave", () => { if (!pull) near = 0; run(); });
+
+    const refit = () => { const i = Math.max(0, on); build(); reel.scrollLeft = i * W; len = ends[i + 1]; run(); };
+    const size = new ResizeObserver(() => { if (active && reel.clientWidth && (reel.clientWidth !== W || reel.clientHeight !== H)) refit(); });
+    size.observe(reel);
+    return {
+      el,
+      show() { active = true; touched = false; build(); reel.scrollLeft = 0; len = 0; ang = 0; lastP = 0; fx = -80; fy = ground - 60; on = -1; run(); },
+      hide() { active = false; cancelAnimationFrame(raf); raf = 0; },
+    };
+  }
+
   /* ---------- Switcher ---------- */
   const mount = () => {
     const now = document.querySelector("#app > header");
     if (!now || !data) { requestAnimationFrame(mount); return; }
-    const views = { journey2: journey2(data.site), journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
+    const views = { timeline: timeline(data.site), journey2: journey2(data.site), journey: journey(data.site), stickers: stickers(data.site), sentence: sentence(data.site), fly: fly(data.site) };
     for (const v of Object.values(views)) { v.el.hidden = true; now.before(v.el); }
     const bar = document.createElement("nav");
     bar.className = "switch"; bar.setAttribute("aria-label", "Versões do topo");
-    bar.innerHTML = [["now", "Atual"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
+    bar.innerHTML = [["now", "Atual"], ["timeline", "Timeline"], ["journey2", "Jornada v2"], ["journey", "Jornada v1"], ["stickers", "Adesivos"], ["sentence", "Frase"], ["fly", "Mosca"]].map(([id, n]) => `<button type="button" data-v="${id}">${n}</button>`).join("");
     document.body.append(bar);
     let current = null;
     const pick = (id) => {
@@ -731,7 +982,7 @@
     };
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(b.dataset.v); });
     const saved = store.get();
-    pick(saved === "now" || views[saved] ? saved : "journey2");
+    pick(saved === "now" || views[saved] ? saved : "timeline");
   };
   mount();
 }
